@@ -65,6 +65,9 @@ async function plan(text, previous) {
   if (fn?.name !== "search_restaurants")
     throw Error("Invalid planner response");
   let parsed = schema.parse(JSON.parse(fn.arguments));
+  return ground(text, parsed, previous);
+}
+function ground(text, parsed, previous) {
   // A generic request should never acquire an invented dish name.
   if (parsed.query && !text.toLowerCase().includes(parsed.query.toLowerCase()))
     delete parsed.query;
@@ -84,6 +87,40 @@ async function plan(text, previous) {
   );
   if (price)
     parsed.max_price = Math.min(+price[1], parsed.max_price ?? Infinity);
+  const eta = text.match(/(\d+)\s*min/i);
+  if (eta) parsed.max_eta = Number(eta[1]);
+  if (
+    /\b(spicy|teekha|tikha)\b/i.test(text) &&
+    !/(less|not|no|kam)\s+(spicy|teekha|tikha)/i.test(text)
+  ) {
+    parsed.min_spice = 4;
+    delete parsed.max_spice;
+  }
+  if (
+    parsed.query &&
+    /^(veg|vegetarian|meal|food|khana|spicy|teekha|tikha|jain|lunch|dinner|breakfast)$/i.test(
+      parsed.query.trim(),
+    )
+  )
+    delete parsed.query;
+  if (/without|allerg|no |avoid|free|bina/i.test(text)) {
+    const terms = [
+      "peanut",
+      "tree nut",
+      "soy",
+      "milk",
+      "dairy",
+      "shellfish",
+      "gluten",
+      "egg",
+    ];
+    parsed.exclude = [
+      ...new Set([
+        ...(parsed.exclude || []),
+        ...terms.filter((a) => text.toLowerCase().includes(a)),
+      ]),
+    ];
+  }
   let a = parsed.follow_up
     ? {
         ...previous,
@@ -150,3 +187,5 @@ function recommend(u, a, emit) {
   return "Groq found these matches. Choose a dish to preview, or refine your search.";
 }
 module.exports = { plan, recommend, allowed };
+
+module.exports.ground = ground;

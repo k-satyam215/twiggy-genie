@@ -218,3 +218,12 @@ const server = app.listen(0, "127.0.0.1", async () => {
     server.closeAllConnections();
   }
 });
+const { ground } = require("./groq");
+const grounded = ground("Teekha veg khana under 300 no peanuts within 30 min", {
+  query: "veg",
+  min_spice: 5,
+});
+assert.equal(grounded.query, undefined);
+assert.equal(grounded.max_price, 300);
+assert.equal(grounded.max_eta, 30);
+assert.ok(grounded.exclude.includes("peanut"));
