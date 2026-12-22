@@ -63,7 +63,10 @@ async function plan(text, previous, usage = () => {}) {
   let data = await response.json(),
     fn = data.choices[0].message.tool_calls?.[0]?.function;
   usage(data.usage);
-  if (fn?.name !== "search_restaurants")
+  if (
+    fn?.name !== "search_restaurants" ||
+    data.choices[0].message.tool_calls.length !== 1
+  )
     throw Error("Invalid planner response");
   let parsed = schema.parse(JSON.parse(fn.arguments));
   return ground(text, parsed, previous);
@@ -127,7 +130,15 @@ function ground(text, parsed, previous) {
   );
   if (dish) parsed.query = dish[0];
   if (/\bdesserts?\b/i.test(text)) parsed.cuisine = "Desserts";
-  if (/\bfor two\b/i.test(text)) parsed.quantity = 2;
+  delete parsed.quantity;
+  const word = text.match(
+    /\b(one|two|three|four|five|six|seven|eight|nine|ten)\b(?!\s*(?:hundred|thousand|minutes?|rupees))/i,
+  );
+  if (word)
+    parsed.quantity =
+      "one two three four five six seven eight nine ten"
+        .split(" ")
+        .indexOf(word[1].toLowerCase()) + 1;
   const count = text.match(
     /\b(\d+)\s+(?:plates?|portions?|paneer|chicken|dosa|pizza)/i,
   );
@@ -144,7 +155,7 @@ function ground(text, parsed, previous) {
       }
     : parsed;
   delete a.follow_up;
-  return schema.parse(a);
+  return require("./guardrails").validatePlan(schema.parse(a));
 }
 function alternatives(u, filters, quantity, limit, emit) {
   delete u.options;
@@ -217,7 +228,7 @@ function alternatives(u, filters, quantity, limit, emit) {
     "Would you like a different dish instead? Your basket is unchanged."
   );
 }
-function recommend(u, a, emit) {
+function recommend(u, a, emit, engine = model) {
   let { quantity = 1, sort = "rating", ...filters } = a;
   let limit = Math.min(u.profile.budget, a.max_price ?? Infinity);
   filters.max_price = Math.floor(limit / quantity);
@@ -247,7 +258,7 @@ function recommend(u, a, emit) {
     tool: "search_restaurants",
     args: filters,
     result: result.restaurants.length + " restaurants",
-    engine: model,
+    engine,
   });
   if (!options.length) return alternatives(u, filters, quantity, limit, emit);
   emit({
@@ -267,7 +278,7 @@ function recommend(u, a, emit) {
       command: "pick " + (i + 1) + " " + d.id,
     })),
   });
-  return "Groq found these matches. Choose a dish to preview, or refine your search.";
+  return "Choose a dish to preview, or refine your search.";
 }
 module.exports = { plan, recommend, allowed };
 

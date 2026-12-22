@@ -146,6 +146,16 @@ app.post("/api/chat", async (q, r) => {
     answer;
   try {
     const message = q.body.text.trim();
+    const blocked = require("./guardrails").screen(message);
+    if (blocked) {
+      q.update((u) => {
+        delete u.ready;
+        delete u.pending;
+        delete u.options;
+      });
+      emit({ mode: "Protected", part: blocked });
+      return r.end();
+    }
     const direct =
       /^(yes|no|haan|ha|nahi|confirm|yes please|preview|checkout|view cart|clear( cart)?|quantity d\d{4} [+-]|add d\d+|pick .+|make it .+|swap .+|my usual|repeat|(?:track|cancel|status)(?: my)?(?: order)?)\W*$/i.test(
         message,
@@ -183,8 +193,15 @@ app.post("/api/chat", async (q, r) => {
             return ai.recommend(u, plan, emit);
           });
         } catch {
-          answer =
-            "Groq could not complete the search. Retry or switch to local ordering.";
+          emit({ mode: "Local fallback", fallback: true });
+          answer = q.update((u) => {
+            if (JSON.stringify(before) !== JSON.stringify(u))
+              return "Your basket changed. Please search again.";
+            const local = chat(structuredClone(u), message, () => {}, true);
+            if (typeof local !== "object" || !local)
+              return "Groq is unavailable. Please specify a dish or cuisine for local search.";
+            return ai.recommend(u, ai.ground(message, local), emit, "local");
+          });
         }
       }
     } else answer = q.update((u) => chat(u, message, emit));

@@ -1,5 +1,5 @@
 const { run } = require("./commerce");
-module.exports = function chat(u, text, emit) {
+module.exports = function chat(u, text, emit, planOnly = false) {
   let s = text
     .toLowerCase()
     .trim()
@@ -173,6 +173,7 @@ module.exports = function chat(u, text, emit) {
         };
     a.max_price = Math.floor(Math.min(limit, u.profile.budget) / quantity);
     if (eta) a.max_eta = eta;
+    if (planOnly) return { ...a, max_price: limit, quantity };
     if (!edit) {
       u.filters = a;
       u.limit = limit;
