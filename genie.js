@@ -32,6 +32,7 @@ module.exports = function chat(u, text, emit) {
           ".";
   }
   delete u.ready;
+  if (!/^pick /.test(s)) delete u.options;
   if (/^(track|status|cancel)( my)?( order)?$/.test(s))
     return last
       ? call(s.startsWith("cancel") ? "cancel_order" : "track_order", {
@@ -186,6 +187,14 @@ module.exports = function chat(u, text, emit) {
     let results = call("search_restaurants", a)
       .restaurants.flatMap((r) => r.dishes)
       .sort((a, b) => b.rating - a.rating || a.price - b.price);
+    if (!results.length && !edit)
+      return require("./groq").alternatives(
+        u,
+        a,
+        quantity,
+        Math.min(limit, u.profile.budget),
+        emit,
+      );
     if (!results.length)
       return "No matching meal within your diet, allergy and price limits. Would you like a different dish or smaller quantity?";
     dish_id = results[0].id;

@@ -150,9 +150,14 @@ app.post("/api/chat", async (q, r) => {
       /^(yes|no|haan|ha|nahi|confirm|yes please|preview|checkout|view cart|clear( cart)?|quantity d\d{4} [+-]|add d\d+|pick .+|make it .+|swap .+|my usual|repeat|(?:track|cancel|status)(?: my)?(?: order)?)\W*$/i.test(
         message,
       );
-    if (q.body.ai === true && !direct) {
+    if (
+      q.body.ai === true &&
+      !direct &&
+      !/^something (nice|good|tasty)[.!?]*$/i.test(message)
+    ) {
       q.update((u) => {
         delete u.ready;
+        delete u.options;
       });
       if (!process.env.GROQ_API_KEY)
         answer =
@@ -163,7 +168,15 @@ app.post("/api/chat", async (q, r) => {
         const before = q.loadUser();
         emit({ progress: "Finding matches with Groq…" });
         try {
-          const plan = await ai.plan(message, before.discovery);
+          const plan = await ai.plan(message, before.discovery, (usage) => {
+            if (process.env.DB === ":memory:" && usage)
+              emit({
+                usage: {
+                  input: usage.prompt_tokens,
+                  output: usage.completion_tokens,
+                },
+              });
+          });
           answer = q.update((u) => {
             if (JSON.stringify(before) !== JSON.stringify(u))
               return "Your basket changed. Please search again.";
