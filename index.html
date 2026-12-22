@@ -235,45 +235,377 @@
         padding: 10px;
       }
     }
+
+    body {
+      background: #f6f7f2;
+      color: #15392e;
+      font:
+        15px/1.5 "Segoe UI",
+        system-ui,
+        sans-serif;
+    }
+    header,
+    main {
+      max-width: 1360px;
+      padding: 22px 5%;
+    }
+    header {
+      border: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      font-size: 27px;
+      letter-spacing: -1.5px;
+    }
+    .brand i {
+      background: #174537;
+      color: #ffca67;
+      font-style: normal;
+      border-radius: 14px;
+      padding: 1px 10px;
+      margin-right: 10px;
+    }
+    .brand span {
+      color: #b54a2c;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+    #city {
+      font-weight: 600;
+      margin-right: 10px;
+      font-size: 14px;
+    }
+    .hero {
+      background:
+        radial-gradient(ellipse at 84% 110%, #306b51, transparent 65%), #123f33;
+      color: white;
+      border-radius: 28px;
+      padding: 32px 36px;
+    }
+    .hero svg {
+      width: 44%;
+      height: 96%;
+      right: 2%;
+      top: 1%;
+    }
+    .hero small {
+      color: #ffdc94;
+      letter-spacing: 2px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .hero p {
+      margin: 12px 0 0;
+      color: #e4efe8;
+    }
+    .hero h1 {
+      font-size: clamp(44px, 4.6vw, 68px);
+      line-height: 0.96;
+      margin: 15px 0 0;
+      font-weight: 500;
+    }
+    .hero em {
+      color: #ffcd78;
+    }
+    aside,
+    article,
+    form {
+      border: 1px solid #e1e6dc;
+      box-shadow: 0 8px 22px #1b3b2f06;
+    }
+    aside {
+      width: 326px;
+      max-height: 94vh;
+      overflow: auto;
+    }
+    h2 {
+      letter-spacing: -0.8px;
+      font-size: 23px;
+    }
+    button,
+    select,
+    input {
+      border-radius: 13px;
+      font-size: 14px;
+    }
+    button {
+      font-weight: 600;
+      transition:
+        background 0.2s,
+        transform 0.2s;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #dc852f;
+      outline-offset: 2px;
+    }
+    button[aria-pressed="true"] {
+      background: #174537;
+      color: white;
+    }
+    .empty {
+      margin: 24px auto 16px;
+      background: #e6eee4;
+      border-radius: 50%;
+      width: 70px;
+      text-align: center;
+      font: 46px/70px Georgia;
+    }
+    #cart:has(.empty) {
+      text-align: center;
+      padding: 0 10px 12px;
+    }
+    #cart p {
+      color: #60726a;
+      font-size: 14px;
+    }
+    #cart h3 {
+      margin: 12px 0 6px;
+    }
+    .item {
+      padding: 4px 0 12px;
+      border-bottom: 1px solid #edf0e9;
+    }
+    .item button {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+    }
+    .item h3 {
+      font-size: 15px;
+    }
+    .cuisine {
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #316347;
+    }
+    .cuisine:before {
+      content: "●";
+      color: #248248;
+      margin-right: 7px;
+    }
+    article:not([data-kind="veg"]) .cuisine:before {
+      color: #c5532d;
+    }
+    article {
+      border-radius: 18px;
+      grid-template-rows: auto auto 1fr auto auto auto;
+      padding: 18px;
+    }
+    article strong {
+      letter-spacing: -0.45px;
+    }
+    article button {
+      background: #e9f1e5;
+      color: #164634;
+    }
+    article button:hover {
+      background: #174537;
+      color: white;
+      border-color: #174537;
+    }
+    .chips {
+      gap: 8px;
+      margin: 14px 0 4px;
+    }
+    .chips button {
+      border-radius: 30px;
+    }
+    .filters select,
+    .filters button {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .filters {
+      margin-bottom: 16px;
+    }
+    #more {
+      width: 100%;
+      margin-top: 14px;
+    }
+    #ask {
+      box-shadow: 0 5px 20px #123f3310;
+      border: 1px solid #cad8cd;
+    }
+    #msg {
+      font-size: 16px;
+    }
+    #ai {
+      accent-color: #174537;
+    }
+    #history:empty {
+      display: none;
+    }
+    @media (max-width: 980px) {
+      aside {
+        width: 285px;
+      }
+      main {
+        gap: 16px;
+      }
+      .hero p {
+        max-width: 86%;
+      }
+      .hero {
+        padding: 24px;
+      }
+    }
+    @media (max-width: 760px) {
+      aside {
+        width: 100%;
+        max-height: none;
+      }
+      .hero {
+        padding: 22px;
+      }
+      .hero svg {
+        right: 0;
+        width: 46%;
+      }
+      .hero h1 {
+        font-size: 40px;
+      }
+      .hero p {
+        font-size: 13px;
+      }
+      .brand {
+        font-size: 21px;
+      }
+      .brand i {
+        margin-right: 5px;
+        padding: 2px 7px;
+      }
+      header,
+      main {
+        padding: 14px 4%;
+      }
+      #ask {
+        bottom: 6px;
+      }
+      #ask button {
+        white-space: nowrap;
+      }
+      .filters select {
+        max-width: 49%;
+      }
+      #msg {
+        padding: 10px 5px;
+      }
+      .chips {
+        gap: 6px;
+      }
+      .chips button {
+        padding: 8px 10px;
+      }
+      #grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      article {
+        padding: 12px;
+        font-size: 13px;
+      }
+      article button {
+        padding: 10px 4px;
+      }
+    }
+    @media (max-width: 355px) {
+      #grid {
+        grid-template-columns: 1fr;
+      }
+      .brand i {
+        display: none;
+      }
+    }
+      #ask button { white-space: nowrap; flex-shrink: 0; }
   </style>
   <header>
-    <strong class="grow">🌶 <b>twiggy</b> genie</strong><small id="city"></small
-    ><button id="account">Profile</button
+    <strong class="grow brand"><i>✦</i> twiggy<span>genie</span></strong
+    ><small id="city"></small><button id="account">Profile</button
     ><button class="primary" id="bag">Bag ₹0</button>
   </header>
   <main>
     <section>
       <div class="hero">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="108" cy="105" r="86" fill="#df996b" />
-          <circle cx="100" cy="97" r="87" fill="#fff8dd" />
-          <circle cx="100" cy="97" r="73" fill="#ee6029" />
-          <g
-            fill="#ffcf68"
-            stroke="#b43515"
-            stroke-width="3"
-            transform="rotate(15 100 100)"
-          >
-            <rect x="52" y="55" width="44" height="39" rx="9" />
-            <rect x="106" y="45" width="32" height="44" rx="8" />
-            <rect x="92" y="107" width="48" height="40" rx="8" />
-            <rect x="47" y="104" width="35" height="31" rx="8" />
+        <svg viewBox="0 0 320 230" aria-hidden="true">
+          <circle cx="172" cy="119" r="105" fill="#ffbe56" />
+          <ellipse
+            cx="172"
+            cy="207"
+            rx="102"
+            ry="9"
+            fill="#092820"
+            opacity=".35"
+          />
+          <g stroke="#164437" stroke-width="4" stroke-linejoin="round">
+            <path d="M100 145Q24 146 37 58Q97 71 100 145" fill="#92c767" />
+            <path d="M239 147Q296 143 302 69Q244 76 239 147" fill="#bcdc83" />
+            <path d="M49 82L98 151M285 91L238 150" fill="none" />
+            <path d="M130 192L137 207H204L211 192" fill="#ffefcb" />
+            <path d="M63 122Q76 205 172 199Q257 201 277 122Z" fill="#ed6843" />
+            <ellipse cx="170" cy="121" rx="107" ry="29" fill="#fff9e3" />
+            <ellipse cx="170" cy="122" rx="94" ry="21" fill="#d64a2c" />
+            <path
+              d="M185 113L270 12M195 119L294 29"
+              stroke="#5d3423"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+            <g
+              fill="none"
+              stroke="#ffe498"
+              stroke-width="6"
+              stroke-linecap="round"
+            >
+              <path
+                d="M97 122Q114 94 138 120T178 111Q197 98 188 68T215 70Q221 116 204 124T239 119"
+              />
+              <path
+                d="M104 132Q119 108 136 130T182 124Q208 117 198 78T223 67Q226 92 217 108"
+              />
+            </g>
+            <ellipse
+              cx="136"
+              cy="105"
+              rx="33"
+              ry="24"
+              fill="#fff5dc"
+              transform="rotate(-23 136 105)"
+            />
+            <circle cx="139" cy="105" r="13" fill="#ffad24" stroke="none" />
+            <path
+              d="M160 137l-8-13 14-5 4 15ZM229 113l10-9 9 10-9 9Z"
+              fill="#7cb95c"
+            />
+            <path
+              d="M118 58Q99 42 119 23M147 67Q128 50 146 37"
+              fill="none"
+              stroke="#fff7dd"
+              stroke-linecap="round"
+            />
+            <path
+              d="M86 157Q170 191 252 157"
+              fill="none"
+              stroke="#fff4d7"
+              stroke-dasharray="6 8"
+            />
           </g>
           <path
-            d="M48 86Q136 160 155 76M68 49Q171 82 113 145"
-            stroke="#fff7dc"
-            stroke-width="5"
-            fill="none"
-          />
-          <path
-            fill="#236345"
-            d="M97 97Q60 99 58 65Q94 64 97 97M97 97Q93 53 132 64Q132 93 97 97M97 97Q147 90 136 124Q109 125 97 97"
+            fill="#fff4bd"
+            d="M52 12l4 15 13 4-13 4-4 15-4-15-14-4 14-4zM292 155l4 12 12 4-12 3-4 13-4-13-12-3 12-4z"
           />
         </svg>
         <div>
-          <small>✦ YOUR FOOD ASSISTANT</small>
-          <h1>What’s cooking?</h1>
-          Tell me your cravings, budget or delivery time.
+          <small>✦ &nbsp; GENIE KITCHEN</small>
+          <h1>What’s for<br /><em id="meal">dinner?</em></h1>
+          <p>Tell me your cravings, budget and timing.</p>
         </div>
       </div>
       <div class="chips" id="chips"></div>
@@ -303,6 +635,15 @@
         style="width: 100%; margin-bottom: 12px"
         placeholder="Search dishes, cuisines or restaurants"
       />
+      <div class="chips filters">
+        <select aria-label="Cuisine" id="cuisine">
+          <option value="">All cuisines</option></select
+        ><select aria-label="Sort dishes" id="sort">
+          <option value="rating">Top rated</option>
+          <option value="eta_minutes">Fastest first</option>
+          <option value="price">Lowest price</option></select
+        ><button id="quick" aria-pressed="false">Under 30 min</button>
+      </div>
       <div id="grid"></div>
       <button id="more">Show more</button>
     </section>
@@ -521,6 +862,25 @@
       rec.onresult = (e) => send(e.results[0][0].transcript, null, true);
       rec.start();
     };
+    const hour = new Date().getHours();
+    $("meal").textContent =
+      hour < 11
+        ? "breakfast?"
+        : hour < 16
+          ? "lunch?"
+          : hour < 18
+            ? "snacks?"
+            : "dinner?";
+    let quick = false;
+    $("quick").onclick = () => {
+      quick = !quick;
+      $("quick").setAttribute("aria-pressed", quick);
+      cards();
+    };
+    $("sort").onchange = $("cuisine").onchange = () => {
+      count = 6;
+      cards();
+    };
     function cards() {
       $("grid").replaceChildren();
       let matches = list.filter((d) =>
@@ -528,8 +888,20 @@
           .toLowerCase()
           .includes($("find").value.toLowerCase()),
       );
+      matches = matches.filter(
+        (d) =>
+          (!quick || d.eta_minutes < 30) &&
+          (!$("cuisine").value || d.cuisine === $("cuisine").value),
+      );
+      let key = $("sort").value;
+      matches.sort((a, b) =>
+        key === "rating" ? b.rating - a.rating : a[key] - b[key],
+      );
+      $("subtitle").textContent = matches.length + " dishes";
       for (let d of matches.slice(0, count)) {
         let a = el($("grid"), "article", "");
+        a.dataset.kind = d.veg_type;
+        el(a, "div", d.cuisine).className = "cuisine";
         el(a, "small", d.shop + " · ★ " + d.rating);
         el(a, "strong", d.name).style.fontSize = "18px";
         el(
@@ -572,19 +944,46 @@
         p.diet + " • ₹" + p.budget + " limit • " + p.city;
       let box = $("cart");
       box.replaceChildren();
-      for (let d of c.items)
+      for (let d of c.items) {
+        let line = el(box, "div", "");
+        line.className = "item";
+        el(line, "h3", d.name);
+        let row = el(line, "div", "");
+        row.className = "row";
+        for (let op of ["-", "+"]) {
+          let btn = el(row, "button", op, () =>
+            send("quantity " + d.id + " " + op, op + " 1 " + d.name),
+          );
+          btn.setAttribute(
+            "aria-label",
+            (op === "+" ? "Increase " : "Decrease ") + d.name,
+          );
+          if (op === "-") el(row, "span", d.quantity);
+        }
+        el(row, "b", "₹" + d.price * d.quantity).style.marginLeft = "auto";
+      }
+      if (!c.items.length) {
+        el(box, "div", "✦").className = "empty";
+        el(box, "h3", "Ready when you are");
+        el(box, "p", "Add a dish or ask Genie for ideas.");
+      } else {
+        let meter = el(box, "progress", "");
+        meter.max = p.budget;
+        meter.value = c.total;
+        el(box, "small", "₹" + (p.budget - c.total) + " left in budget");
+        el(box, "h3", "Total ₹" + c.total + " · " + c.eta_minutes + " min");
+        el(box, "p", p.address + ", " + p.city);
         el(
           box,
-          "p",
-          d.quantity + " × " + d.name + "   ₹" + d.price * d.quantity,
-        );
-      if (!c.items.length)
-        el(box, "p", "Your basket is empty. Pick a dish or ask Genie.");
-      else {
-        el(box, "h3", "₹" + c.total + " · " + c.eta_minutes + " min");
-        for (let t of ["Preview", "Yes", "Clear"])
-          el(box, "button", t, () => send(t)).className =
-            t === "Yes" ? "primary" : "";
+          "button",
+          state.approval
+            ? (state.approval === "again"
+                ? "Confirm again · ₹"
+                : "Place order · ₹") + c.total
+            : "Review basket",
+          () => send(state.approval ? "yes" : "preview"),
+        ).className = "primary";
+        el(box, "button", "Clear", () => send("clear"));
       }
     }
     async function start() {
@@ -601,7 +1000,8 @@
           r.dishes.map((d) => ({ ...d, shop: r.name, cuisine: r.cuisine })),
         )
         .sort((a, b) => b.rating - a.rating || a.eta_minutes - b.eta_minutes);
-      $("subtitle").textContent = list.length + " dishes";
+      for (const name of [...new Set(list.map((d) => d.cuisine))].sort())
+        el($("cuisine"), "option", name);
       cards();
       let previous = {};
       await lines(await api("events", null, true), (orders) => {
@@ -632,3 +1032,4 @@
     start().catch((e) => bubble(e.message));
   </script>
 </html>
+
