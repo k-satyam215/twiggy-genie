@@ -1,0 +1,29 @@
+# How an order works
+
+```text
+Browser ── /api/chat ── Genie ──────────┐
+REST ───── /api/tools/{name} ───────────┼── commerce.run ── catalogue JSON
+MCP ────── /mcp ── SDK + Zod ───────────┘       │
+                                                ▼
+Browser ◀── /api/events ◀── status(clock) ◀── SQLite
+```
+
+## Data and trust
+
+Users have a random ID, unique optional email, scrypt digest salted with the random ID, and a JSON aggregate containing profile, basket, pending approval, chat context and order snapshots. Sessions map a token digest to one user and expiry. Request identity comes from that lookup. Callers cannot pass a user ID. The browser keeps a bearer token in local storage, so an XSS would expose it. Messages render through textContent. Restaurant descriptions never enter tools or chat.
+
+All three entry points execute the same synchronous schema-validated functions. Genie avoids a loopback HTTP trip. The SDK transport is stateless. The server reads the latest user state, applies a synchronous operation, and saves only on success. A single Node process serializes these updates. Multiple writers would require transactions or version checks. Large order histories would benefit from normalized tables and pagination.
+
+## Decision path
+
+An exact affirmative reply requires a preview from this chat. Other turns clear chat readiness. Missing dish context triggers a question. Recognized requests become filters, then open restaurants and eligible dishes are ranked by rating and price. A swap lowers the spice ceiling. Travel uses a local planar distance approximation and 20 km/h. The slowest dish determines a single-restaurant basket ETA. The simulator advances every 15 seconds independently of the displayed estimate. SSE samples once per second.
+
+A random preview ID is stored only in the authenticated aggregate for five minutes. Basket and profile changes invalidate it. Placement rechecks the basket, consumes approval and stores an immutable item snapshot. Above ₹2,000 the first call only records a challenge. A second flagged call completes the order. The server can enforce sequence and expiry but an external MCP client is responsible for asking a human.
+
+## Walkthrough practice
+
+1. Show a guest meal and trace, then explain the difference between chat, REST and MCP.
+2. Trace D0001 through menu, price lookup, cart validation and preview.
+3. Demonstrate failed confirmation reuse and cross-user tracking in test.js.
+4. Explain why intent 5 stays rejected and how the independent high-value test covers the missing branch.
+5. Discuss the missing local dishes. A future version could offer nearby cuisine alternatives and wait for consent. For broader language coverage add a structured language model planner behind the same validators.

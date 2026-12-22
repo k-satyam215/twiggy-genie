@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Twiggy • Genie</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #faf8f2;
+      color: #202d25;
+      font: 15px/1.55 system-ui;
+    }
+    header,
+    main,
+    .row,
+    form {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    main {
+      max-width: 1220px;
+      margin: auto;
+      padding: 22px 4%;
+    }
+    header {
+      border-bottom: 1px solid #dedfd6;
+    }
+    strong {
+      font-size: 25px;
+      letter-spacing: -1px;
+    }
+    b {
+      color: #c4441c;
+    }
+    small,
+    summary {
+      color: #59675f;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      padding: 11px 15px;
+      border-radius: 15px;
+      border: 1px solid #dddcd4;
+      background: white;
+      color: inherit;
+      min-width: 0;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #ea5827;
+      background: #fff1df;
+    }
+    .primary {
+      background: #184c39;
+      color: white;
+      border: 0;
+    }
+    .primary:hover {
+      background: #27654b;
+    }
+    .grow {
+      flex: 1;
+    }
+    main {
+      align-items: start;
+      gap: 28px;
+    }
+    section {
+      flex: 1;
+      min-width: 0;
+    }
+    aside,
+    article,
+    dialog {
+      background: white;
+      border: 1px solid #e4e3da;
+      border-radius: 24px;
+      padding: 22px;
+    }
+    aside {
+      width: 320px;
+      position: sticky;
+      top: 15px;
+    }
+    h1 {
+      font: bold clamp(38px, 5vw, 66px)/1 Georgia;
+      letter-spacing: -2px;
+      margin: 20px 0;
+    }
+    h2,
+    h3 {
+      margin: 0 0 12px;
+    }
+    .hero {
+      background: #ffdfb9;
+      border-radius: 26px;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero svg {
+      position: absolute;
+      width: 35%;
+      right: 0;
+      top: 8%;
+    }
+    .hero div {
+      position: relative;
+      max-width: 70%;
+    }
+    .chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+    .chips button {
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+    .bubble {
+      background: white;
+      border: 1px solid #e4e3da;
+      padding: 14px 18px;
+      border-radius: 18px;
+      max-width: 90%;
+      width: fit-content;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+    .me {
+      background: #184c39;
+      color: white;
+      margin-left: auto;
+    }
+    form {
+      background: white;
+      border-radius: 20px;
+      padding: 7px;
+      box-shadow: 0 6px 25px #23312110;
+      border: 1px solid #dddcd4;
+      position: sticky;
+      bottom: 10px;
+      z-index: 1;
+    }
+    form input {
+      border: none;
+      width: 100%;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    article {
+      padding: 16px;
+      display: grid;
+      gap: 9px;
+    }
+    article button {
+      background: #fff4e5;
+      color: #a13611;
+    }
+    hr {
+      border: none;
+      border-top: 1px dashed #ccc;
+      margin: 18px 0;
+    }
+    dialog {
+      width: min(440px, 96%);
+      max-height: 92vh;
+    }
+    dialog::backdrop {
+      background: #14241c80;
+    }
+    dialog input,
+    select {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+    #history {
+      max-height: 340px;
+      overflow: auto;
+    }
+    #tracking {
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    #cart button {
+      margin: 4px;
+    }
+    #notice {
+      color: #ae3916;
+    }
+    progress {
+      accent-color: #df5525;
+      width: 100%;
+    }
+    @media (max-width: 760px) {
+      main {
+        display: block;
+      }
+      aside {
+        width: 100%;
+        margin-top: 18px;
+      }
+      header {
+        gap: 5px;
+      }
+      header button {
+        padding: 8px;
+        font-size: 13px;
+      }
+      header small {
+        display: none;
+      }
+      .hero {
+        padding: 18px;
+      }
+      form {
+        gap: 3px;
+      }
+      form button {
+        padding: 10px;
+      }
+    }
+  </style>
+  <header>
+    <strong class="grow">🌶 <b>twiggy</b> genie</strong><small id="city"></small
+    ><button id="account">Profile</button
+    ><button class="primary" id="bag">Bag ₹0</button>
+  </header>
+  <main>
+    <section>
+      <div class="hero">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="108" cy="105" r="86" fill="#df996b" />
+          <circle cx="100" cy="97" r="87" fill="#fff8dd" />
+          <circle cx="100" cy="97" r="73" fill="#ee6029" />
+          <g
+            fill="#ffcf68"
+            stroke="#b43515"
+            stroke-width="3"
+            transform="rotate(15 100 100)"
+          >
+            <rect x="52" y="55" width="44" height="39" rx="9" />
+            <rect x="106" y="45" width="32" height="44" rx="8" />
+            <rect x="92" y="107" width="48" height="40" rx="8" />
+            <rect x="47" y="104" width="35" height="31" rx="8" />
+          </g>
+          <path
+            d="M48 86Q136 160 155 76M68 49Q171 82 113 145"
+            stroke="#fff7dc"
+            stroke-width="5"
+            fill="none"
+          />
+          <path
+            fill="#236345"
+            d="M97 97Q60 99 58 65Q94 64 97 97M97 97Q93 53 132 64Q132 93 97 97M97 97Q147 90 136 124Q109 125 97 97"
+          />
+        </svg>
+        <div>
+          <small>✦ YOUR FOOD ASSISTANT</small>
+          <h1>What’s cooking?</h1>
+          Tell me your cravings, budget or delivery time.
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="history" aria-live="polite"></div>
+      <form id="ask">
+        <input
+          id="msg"
+          placeholder="Try “spicy veg under ₹300”"
+          required
+          maxlength="600"
+        /><button type="button" id="mic" aria-label="Voice input">🎙</button
+        ><button class="primary">Send ↑</button>
+      </form>
+      <div class="row" style="margin: 26px 0 12px">
+        <h2 class="grow">Nearby picks</h2>
+        <small id="subtitle"></small>
+      </div>
+      <input
+        id="find"
+        style="width: 100%; margin-bottom: 12px"
+        placeholder="Search dishes, cuisines or restaurants"
+      />
+      <div id="grid"></div>
+      <button id="more">Show more</button>
+    </section>
+    <aside id="side">
+      <h2>Your basket</h2>
+      <small id="prefs"></small>
+      <hr />
+      <div id="cart"></div>
+      <hr />
+      <div id="tracking"></div>
+      <small
+        >Demo orders only • Allergen checks use catalogue labels. Cross-contact
+        is unknown.</small
+      >
+    </aside>
+  </main>
+  <dialog id="modal">
+    <div class="row">
+      <h2 class="grow">Meal preferences</h2>
+      <button onclick="$('modal').close()">×</button>
+    </div>
+    <label
+      >City<select id="town">
+        <option>Bengaluru</option>
+        <option>Mumbai</option>
+        <option>Delhi</option>
+        <option>Hyderabad</option>
+        <option>Pune</option>
+        <option>Chennai</option>
+      </select></label
+    >
+    <label>Delivery address<input id="address" value="City centre" /></label
+    ><label
+      >Diet<select id="diet">
+        <option>veg</option>
+        <option>nonveg</option>
+        <option>jain</option>
+        <option>eggetarian</option>
+      </select></label
+    ><label
+      >Allergens, comma separated<input
+        id="allergens"
+        placeholder="peanut, dairy" /></label
+    ><label>Budget ₹<input id="budget" type="number" value="500" /></label>
+    <details>
+      <summary>Exact coordinates for ETA</summary>
+      <input id="lat" placeholder="Latitude" /><input
+        id="lng"
+        placeholder="Longitude"
+      />
+    </details>
+    <button class="primary" id="save">Save & clear cart</button>
+    <button id="copy">Copy MCP token</button>
+    <hr />
+    <input id="email" type="email" placeholder="Email" /><input
+      id="password"
+      type="password"
+      placeholder="Password • 8+ characters"
+    /><button id="signup">Sign up</button> <button id="login">Log in</button>
+    <button id="logout">Log out</button>
+    <div id="notice"></div>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let token = localStorage.twiggy || "",
+      state,
+      list = [],
+      stream,
+      busy = false,
+      count = 6;
+    function el(parent, tag, text, fn) {
+      let n = document.createElement(tag);
+      n.textContent = text;
+      parent.append(n);
+      if (fn) n.onclick = fn;
+      return n;
+    }
+    async function api(path, data, raw = false, signal) {
+      let r = await fetch("/api/" + path, {
+        signal,
+        method: data ? "POST" : "GET",
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: data ? JSON.stringify(data) : undefined,
+      });
+      if (r.status === 401) {
+        localStorage.removeItem("twiggy");
+        location.reload();
+      }
+      if (!r.ok) throw Error((await r.json()).error);
+      return raw ? r : r.json();
+    }
+    function profile() {
+      let p = {
+        city: $("town").value,
+        address: $("address").value,
+        diet: $("diet").value,
+        budget: +$("budget").value,
+        allergens: $("allergens")
+          .value.split(",")
+          .map((x) => x.trim())
+          .filter(Boolean),
+      };
+      for (let k of ["lat", "lng"]) if ($(k).value) p[k] = +$(k).value;
+      return p;
+    }
+    async function auth(path) {
+      try {
+        let r = await api(path, {
+          ...profile(),
+          email: $("email").value,
+          password: $("password").value,
+        });
+        if (r.token) localStorage.twiggy = r.token;
+        if (path === "logout") localStorage.removeItem("twiggy");
+        location.reload();
+      } catch (e) {
+        $("notice").textContent = e.message;
+      }
+    }
+    for (let k of ["signup", "login", "logout"]) $(k).onclick = () => auth(k);
+    $("save").onclick = () => auth("profile");
+    $("copy").onclick = async () => {
+      await navigator.clipboard.writeText(token);
+      $("notice").textContent = "Copied. Keep this private.";
+    };
+    $("account").onclick = () => $("modal").showModal();
+    $("bag").onclick = () => $("side").scrollIntoView();
+    function bubble(t, me = false) {
+      let n = el($("history"), "div", t);
+      n.className = "bubble" + (me ? " me" : "");
+      bottom();
+      return n;
+    }
+    function bottom() {
+      $("history").scrollTop = $("history").scrollHeight;
+    }
+    async function lines(r, fn) {
+      let buf = "";
+      for await (let chunk of r.body.pipeThrough(new TextDecoderStream())) {
+        let parts = (buf + chunk).split("\n");
+        buf = parts.pop();
+        for (let line of parts)
+          if (line) fn(JSON.parse(line.replace(/^data: /, "")));
+      }
+    }
+    async function send(text, label, voice = false) {
+      if (busy) return;
+      busy = true;
+      $("msg").value = "";
+      bubble(label || text, true);
+      $("ask").scrollIntoView({ block: "center" });
+      let n = bubble("Checking…"),
+        trace = el(n, "details", ""),
+        summary = el(trace, "summary", "Tools"),
+        out = el(n, "div", ""),
+        calls = 0;
+      n.firstChild.remove();
+      try {
+        await lines(await api("chat", { text }, true), (v) => {
+          if (v.tool) {
+            summary.textContent = ++calls + " calls · " + v.tool;
+            el(
+              trace,
+              "div",
+              v.tool + " " + JSON.stringify(v.args) + " → " + v.result,
+            );
+          } else out.textContent += v.part;
+          bottom();
+        });
+        trace.hidden = !calls;
+        if (voice && window.speechSynthesis)
+          speechSynthesis.speak(new SpeechSynthesisUtterance(out.textContent));
+        await refresh();
+      } catch (e) {
+        out.textContent = e.message;
+      } finally {
+        busy = false;
+      }
+    }
+    $("ask").onsubmit = (e) => {
+      e.preventDefault();
+      send($("msg").value);
+    };
+    for (let t of [
+      "Spicy veg under ₹300",
+      "Jain lunch",
+      "My usual",
+      "Make it two",
+    ])
+      el($("chips"), "button", t, () => send(t));
+    let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    $("mic").hidden = !Speech;
+    $("mic").onclick = () => {
+      let rec = new Speech();
+      rec.lang = "en-IN";
+      rec.onresult = (e) => send(e.results[0][0].transcript, null, true);
+      rec.start();
+    };
+    function cards() {
+      $("grid").replaceChildren();
+      let matches = list.filter((d) =>
+        (d.name + d.shop + d.cuisine)
+          .toLowerCase()
+          .includes($("find").value.toLowerCase()),
+      );
+      for (let d of matches.slice(0, count)) {
+        let a = el($("grid"), "article", "");
+        el(a, "small", d.shop + " · ★ " + d.rating);
+        el(a, "strong", d.name).style.fontSize = "18px";
+        el(
+          a,
+          "span",
+          d.veg_type +
+            " · " +
+            d.eta_minutes +
+            " min · 🌶 " +
+            d.spice_level +
+            "/5",
+        );
+        el(
+          a,
+          "small",
+          "Allergens · " + (d.allergens.join(", ") || "none listed"),
+        );
+        el(a, "button", "₹" + d.price + "   + Add", () =>
+          send("add " + d.id, "Add " + d.name),
+        );
+      }
+      $("more").hidden = matches.length <= count;
+      if (!matches.length)
+        $("grid").textContent = "No matches within your preferences.";
+    }
+    $("find").oninput = () => {
+      count = 6;
+      cards();
+    };
+    $("more").onclick = () => {
+      count += 12;
+      cards();
+    };
+    async function refresh() {
+      state = await api("state");
+      let { profile: p, cart: c } = state;
+      $("city").textContent = p.city;
+      $("bag").textContent = "Bag ₹" + c.total;
+      $("prefs").textContent =
+        p.diet + " • ₹" + p.budget + " limit • " + p.city;
+      let box = $("cart");
+      box.replaceChildren();
+      for (let d of c.items)
+        el(
+          box,
+          "p",
+          d.quantity + " × " + d.name + "   ₹" + d.price * d.quantity,
+        );
+      if (!c.items.length)
+        el(box, "p", "Your basket is empty. Pick a dish or ask Genie.");
+      else {
+        el(box, "h3", "₹" + c.total + " · " + c.eta_minutes + " min");
+        for (let t of ["Preview", "Yes", "Clear"])
+          el(box, "button", t, () => send(t)).className =
+            t === "Yes" ? "primary" : "";
+      }
+    }
+    async function start() {
+      if (!token) {
+        token = localStorage.twiggy = (
+          await api("eval/token", profile())
+        ).token;
+      }
+      await refresh();
+      for (let [k, v] of Object.entries(state.profile))
+        $(k === "city" ? "town" : k).value = v;
+      list = (await api("tools/search_restaurants", {})).restaurants
+        .flatMap((r) =>
+          r.dishes.map((d) => ({ ...d, shop: r.name, cuisine: r.cuisine })),
+        )
+        .sort((a, b) => b.rating - a.rating || a.eta_minutes - b.eta_minutes);
+      $("subtitle").textContent = list.length + " dishes";
+      cards();
+      let previous = {};
+      await lines(await api("events", null, true), (orders) => {
+        let box = $("tracking");
+        box.replaceChildren();
+        for (let o of orders) {
+          el(box, "b", o.status.replaceAll("_", " ") + " • ₹" + o.total);
+          el(box, "p", o.items.map((d) => d.name).join(", "));
+          let bar = el(box, "progress", "");
+          bar.max = 5;
+          bar.value =
+            1 +
+            [
+              "PLACED",
+              "ACCEPTED",
+              "PREPARING",
+              "OUT_FOR_DELIVERY",
+              "DELIVERED",
+            ].indexOf(o.status);
+          if (previous[o.order_id] && previous[o.order_id] !== o.status)
+            bubble("Order update • " + o.status);
+          previous[o.order_id] = o.status;
+        }
+        if (["ACCEPTED", "PLACED"].includes(orders[0]?.status))
+          el(box, "button", "Cancel order", () => send("cancel"));
+      });
+    }
+    start().catch((e) => bubble(e.message));
+  </script>
+</html>
