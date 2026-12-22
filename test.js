@@ -340,6 +340,11 @@ const server = app.listen(0, "127.0.0.1", async () => {
   }
 });
 const { ground } = require("./groq");
+const dosaMatches = require("./commerce").run(
+  {profile:{city:"Bengaluru",diet:"veg",allergens:[],budget:500},items:[],orders:[]},
+  "search_restaurants",{query:"Dosa"}
+).restaurants.flatMap(r=>r.dishes);
+assert.ok(dosaMatches.length && dosaMatches.every(d=>/dosa/i.test(d.name)));
 const grounded = ground("Teekha veg khana under 300 no peanuts within 30 min", {
   query: "veg",
   min_spice: 5,

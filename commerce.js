@@ -178,6 +178,7 @@ tool(
   { restaurants: z.array(restaurant.extend({ dishes: z.array(dish) })) },
   ({ p, menu }, a) => {
     let has = (s, q) => s.toLowerCase().includes((q || "").toLowerCase());
+    const dishQuery = a.query && D.some(d => has(d.name, a.query));
     return {
       restaurants: R.filter(
         (r) =>
@@ -190,7 +191,7 @@ tool(
           ...r,
           dishes: menu(r).filter(
             (d) =>
-              has(r.name + " " + r.cuisine + " " + d.name, a.query) &&
+              (dishQuery ? has(d.name, a.query) : has(r.name + " " + r.cuisine + " " + d.name, a.query)) &&
               (!a.veg || d.veg_type === "veg") &&
               (!a.jain || (d.jain_friendly && d.veg_type === "veg")) &&
               safe({ diet: "nonveg", allergens: a.exclude || [] }, d) &&

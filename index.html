@@ -1171,9 +1171,11 @@
     function cards() {
       $("grid").replaceChildren();
       const term = $("find").value.trim().toLowerCase();
-      let matches = list.filter((d) =>
-        (d.name + d.shop + d.cuisine).toLowerCase().includes(term),
-      );
+      let matches = list.filter((d) => d.name.toLowerCase().includes(term));
+      if (!matches.length)
+        matches = list.filter((d) =>
+          [d.shop, d.cuisine].some((field) => field.toLowerCase().includes(term)),
+        );
       let related = false;
       if (term && !matches.length) {
         related = true;
