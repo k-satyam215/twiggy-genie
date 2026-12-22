@@ -1,3 +1,4 @@
+const { similarity, frequency, critique } = require("./retrieval");
 const { z } = require("zod");
 const { run, tools } = require("./commerce");
 const model = "openai/gpt-oss-120b";
@@ -176,12 +177,14 @@ function alternatives(u, filters, quantity, limit, emit) {
   if (!filters.query && !filters.cuisine)
     return reason + "Would you like to change your budget or delivery time?";
   const { query, cuisine, ...safeFilters } = filters;
-  const pool = run(u, "search_restaurants", safeFilters).restaurants.flatMap(
+  let pool = run(u, "search_restaurants", safeFilters).restaurants.flatMap(
     (r) => r.dishes,
   );
+  pool = critique(u, pool, safeFilters, quantity, limit);
   const words = (query || cuisine).toLowerCase().split(/\s+/);
   const score = (d) =>
-    words.filter((w) => d.name.toLowerCase().includes(w)).length;
+    words.filter((w) => d.name.toLowerCase().includes(w)).length +
+    similarity(query || cuisine, d.name);
   pool.sort(
     (a, b) => score(b) - score(a) || b.rating - a.rating || a.price - b.price,
   );
@@ -234,6 +237,7 @@ function recommend(u, a, emit, engine = model) {
   filters.max_price = Math.floor(limit / quantity);
   let result = run(u, "search_restaurants", filters);
   let seen = new Set();
+  const memory = frequency(u);
   let options = result.restaurants
     .flatMap((r) => r.dishes.map((d) => ({ ...d, shop: r.name })))
     .sort(
@@ -242,7 +246,11 @@ function recommend(u, a, emit, engine = model) {
           ? x.eta_minutes - y.eta_minutes
           : sort === "cheapest"
             ? x.price - y.price
-            : y.rating - x.rating) || x.price - y.price,
+            : y.rating -
+              x.rating +
+              (Math.min(3, memory.get(y.id) || 0) -
+                Math.min(3, memory.get(x.id) || 0)) *
+                0.05) || x.price - y.price,
     )
     .filter((d) => {
       let key = d.name.split(" (")[0];
@@ -251,6 +259,7 @@ function recommend(u, a, emit, engine = model) {
       return true;
     })
     .slice(0, 3);
+  options = critique(u, options, filters, quantity, limit);
   u.discovery = a;
   u.options = options.map((d) => ({ id: d.id, quantity, limit, filters }));
   delete u.ready;

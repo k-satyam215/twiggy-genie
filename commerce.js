@@ -67,6 +67,7 @@ function editLine(u, id, change) {
   delete u.pending;
   delete u.ready;
   if (!u.items.length) {
+    delete u.group;
     delete u.limit;
     delete u.filters;
   }
@@ -241,12 +242,17 @@ tool(
     else items.push({ ...d, quantity: a.quantity });
     validate(items);
     u.items = items;
+    if (u.group) {
+      if (u.group.shop !== r.id) delete u.group;
+      else u.group.requests = u.group.requests.filter((x) => x.id !== d.id);
+    }
     delete u.pending;
     return view();
   },
 );
 tool("clear_cart", "Remove all items", {}, cart, ({ u, view }) => {
   u.items = [];
+  delete u.group;
   delete u.filters;
   delete u.limit;
   delete u.pending;
@@ -309,6 +315,7 @@ tool(
     delete u.filters;
     delete u.limit;
     u.items = [];
+    delete u.group;
     delete u.pending;
     return { order: status(o), requires_second_confirmation: false };
   },

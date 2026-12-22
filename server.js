@@ -1,5 +1,4 @@
 const express = require("express"),
-  { DatabaseSync } = require("node:sqlite"),
   crypto = require("crypto");
 const { McpServer } = require("@modelcontextprotocol/sdk/server/mcp.js"),
   {
@@ -8,15 +7,27 @@ const { McpServer } = require("@modelcontextprotocol/sdk/server/mcp.js"),
 const { run, tools, profile, status, check } = require("./commerce"),
   chat = require("./genie");
 const app = express(),
-  db = new DatabaseSync(process.env.DB || "twiggy.db");
-const ai = require("./groq");
-db.exec(
-  "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,password TEXT,state TEXT); CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,id TEXT,expires INTEGER)",
-);
-const sql = (s) => db.prepare(s),
-  hash = (t) => crypto.createHash("sha256").update(t).digest("hex");
+  ai = require("./groq");
+const pool =
+  process.env.DB !== ":memory:" && process.env.DATABASE_URL
+    ? new (require("pg").Pool)({
+        connectionString: process.env.DATABASE_URL,
+        max: 6,
+        connectionTimeoutMillis: 6000,
+      })
+    : null;
+const store = require("./storage")(pool),
+  sql = store.sql;
+const hash = (t) => crypto.createHash("sha256").update(t).digest("hex");
 app.use(express.json({ limit: "32kb" }));
 app.get("/", (_, res) => res.sendFile(__dirname + "/index.html"));
+app.get("/cuisine.png", (_, r) => r.sendFile(__dirname + "/cuisine.png"));
+app.get("/concepts.js", (_, r) => r.sendFile(__dirname + "/concepts.js"));
+app.get("/quality", (_, r) => r.sendFile(__dirname + "/quality.html"));
+app.use(async (q, r, next) => {
+  await store.ready();
+  next();
+});
 app.get("/health", (_, res) => res.json({ ok: true }));
 app.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
@@ -35,7 +46,9 @@ app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
       "Provide email and 8+ character password",
     );
     email = email.trim().toLowerCase();
-    let row = sql("SELECT id,password FROM users WHERE email=?").get(email);
+    let row = await sql("SELECT id,password FROM users WHERE email=?").get(
+      email,
+    );
     if (req.path === "/api/login") {
       check(row, "Invalid credentials");
       id = row.id;
@@ -52,7 +65,7 @@ app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
       );
   } else email = null;
   if (req.path != "/api/login")
-    sql("INSERT INTO users VALUES(?,?,?,?)").run(
+    await sql("INSERT INTO users VALUES(?,?,?,?)").run(
       id,
       email,
       digest,
@@ -63,39 +76,39 @@ app.post(["/api/eval/token", "/api/signup", "/api/login"], async (req, res) => {
       }),
     );
   let token = crypto.randomBytes(32).toString("hex");
-  sql("INSERT INTO sessions VALUES(?,?,?)").run(
+  await sql("INSERT INTO sessions VALUES(?,?,?)").run(
     hash(token),
     id,
     Date.now() + 86400000 * 7,
   );
   res.json({ token });
 });
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   let t = hash(req.get("Authorization")?.match(/^Bearer (.+)$/i)?.[1] || "");
-  let row = sql("SELECT id FROM sessions WHERE hash=? AND expires>?").get(
+  let row = await sql("SELECT id FROM sessions WHERE hash=? AND expires>?").get(
     t,
     Date.now(),
   );
   if (!row) return res.status(401).json({ error: "Sign in again" });
-  req.loadUser = () =>
-    JSON.parse(sql("SELECT state FROM users WHERE id=?").get(row.id).state);
-  req.update = (fn) => {
-    let u = req.loadUser(),
-      result = fn(u);
-    sql("UPDATE users SET state=? WHERE id=?").run(JSON.stringify(u), row.id);
-    return result;
-  };
+  req.loadUser = async () =>
+    JSON.parse(
+      (await sql("SELECT state FROM users WHERE id=?").get(row.id)).state,
+    );
+  req.owner = row.id;
+  req.update = (fn) => store.update(row.id, fn);
   req.logout = () => sql("DELETE FROM sessions WHERE hash=?").run(t);
   next();
 });
-app.post("/api/logout", (q, r) => {
-  q.logout();
+require("./group")(app, store, hash);
+app.post("/api/logout", async (q, r) => {
+  await q.logout();
   r.json({});
 });
-app.post("/api/profile", (q, r) =>
+app.post("/api/profile", async (q, r) =>
   r.json(
-    q.update((u) => {
+    await q.update((u) => {
       u.items = [];
+      delete u.group;
       delete u.pending;
       delete u.filters;
       delete u.options;
@@ -105,10 +118,15 @@ app.post("/api/profile", (q, r) =>
     }),
   ),
 );
-app.get("/api/state", (q, r) => {
-  let u = q.loadUser();
+app.get("/api/state", async (q, r) => {
+  let u = await q.loadUser();
   r.json({
     profile: u.profile,
+    group:
+      u.group?.expires > Date.now() &&
+      u.group.shop === u.items[0]?.restaurant_id
+        ? { requests: u.group.requests, expires: u.group.expires }
+        : null,
     approval:
       u.pending &&
       u.pending.expires_at > Date.now() &&
@@ -121,20 +139,26 @@ app.get("/api/state", (q, r) => {
     orders: u.orders.slice(0, 5).map(status),
   });
 });
-app.get("/api/events", (q, r) => {
+app.get("/api/events", async (q, r) => {
   r.set("Content-Type", "text/event-stream");
   let prev = "";
-  function send() {
-    let v = JSON.stringify(q.loadUser().orders.slice(0, 3).map(status));
-    if (prev !== v) r.write("data: " + v + "\n\n");
-    prev = v;
+  async function send() {
+    try {
+      let v = JSON.stringify(
+        (await q.loadUser()).orders.slice(0, 3).map(status),
+      );
+      if (prev !== v) r.write("data: " + v + "\n\n");
+      prev = v;
+    } catch {
+      r.end();
+    }
   }
   send();
   let h = setInterval(send, 1000);
   r.on("close", () => clearInterval(h));
 });
-app.post("/api/tools/:name", (q, r) =>
-  r.json(q.update((u) => run(u, q.params.name, q.body))),
+app.post("/api/tools/:name", async (q, r) =>
+  r.json(await q.update((u) => run(u, q.params.name, q.body))),
 );
 app.post("/api/chat", async (q, r) => {
   check(
@@ -148,7 +172,7 @@ app.post("/api/chat", async (q, r) => {
     const message = q.body.text.trim();
     const blocked = require("./guardrails").screen(message);
     if (blocked) {
-      q.update((u) => {
+      await q.update((u) => {
         delete u.ready;
         delete u.pending;
         delete u.options;
@@ -165,7 +189,7 @@ app.post("/api/chat", async (q, r) => {
       !direct &&
       !/^something (nice|good|tasty)[.!?]*$/i.test(message)
     ) {
-      q.update((u) => {
+      await q.update((u) => {
         delete u.ready;
         delete u.options;
       });
@@ -175,7 +199,7 @@ app.post("/api/chat", async (q, r) => {
       else if (!ai.allowed(hash(q.get("Authorization"))))
         answer = "AI search is busy. Try again in a minute.";
       else {
-        const before = q.loadUser();
+        const before = await q.loadUser();
         emit({ progress: "Finding matches with Groq…" });
         try {
           const plan = await ai.plan(message, before.discovery, (usage) => {
@@ -187,14 +211,14 @@ app.post("/api/chat", async (q, r) => {
                 },
               });
           });
-          answer = q.update((u) => {
+          answer = await q.update((u) => {
             if (JSON.stringify(before) !== JSON.stringify(u))
               return "Your basket changed. Please search again.";
             return ai.recommend(u, plan, emit);
           });
         } catch {
           emit({ mode: "Local fallback", fallback: true });
-          answer = q.update((u) => {
+          answer = await q.update((u) => {
             if (JSON.stringify(before) !== JSON.stringify(u))
               return "Your basket changed. Please search again.";
             const local = chat(structuredClone(u), message, () => {}, true);
@@ -204,9 +228,9 @@ app.post("/api/chat", async (q, r) => {
           });
         }
       }
-    } else answer = q.update((u) => chat(u, message, emit));
+    } else answer = await q.update((u) => chat(u, message, emit));
   } catch (e) {
-    q.update((u) => {
+    await q.update((u) => {
       delete u.ready;
     });
     answer = e.message;
@@ -228,8 +252,8 @@ app.post("/mcp", async (q, r) => {
         inputSchema: t.input,
         outputSchema: t.output,
       },
-      (args) => {
-        let result = q.update((u) => run(u, name, args));
+      async (args) => {
+        let result = await q.update((u) => run(u, name, args));
         return {
           structuredContent: result,
           content: [{ type: "text", text: JSON.stringify(result) }],
@@ -247,7 +271,7 @@ app.post("/mcp", async (q, r) => {
 app.all("/mcp", (_, r) => r.sendStatus(405));
 app.use((e, q, r, next) =>
   r.status(400).json({
-    error: e.code?.startsWith("ERR_SQLITE") ? "Database error" : e.message,
+    error: e.code ? "Database error" : e.message,
   }),
 );
 if (require.main === module) app.listen(process.env.PORT || 3000);
