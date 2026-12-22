@@ -21,7 +21,10 @@ const store = require("./storage")(pool),
 const hash = (t) => crypto.createHash("sha256").update(t).digest("hex");
 app.use(express.json({ limit: "32kb" }));
 app.get("/", (_, res) => res.sendFile(__dirname + "/index.html"));
-for (const file of ["photos.js", "dishes0.jpg", "dishes1.jpg", "dishes2.jpg"])
+for (const file of [
+  "photos.js",
+  ...Array.from({ length: 12 }, (_, i) => "dishes" + i + ".jpg"),
+])
   app.get("/" + file, (_, r) => r.sendFile(__dirname + "/" + file));
 app.get("/concepts.js", (_, r) => r.sendFile(__dirname + "/concepts.js"));
 app.get("/quality", (_, r) => r.sendFile(__dirname + "/quality.html"));

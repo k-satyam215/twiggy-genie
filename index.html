@@ -698,6 +698,22 @@
         grid-template-columns: 1fr;
       }
     }
+    .serving {
+      position: absolute;
+      z-index: 1;
+      bottom: 8px;
+      left: 9px;
+      background: #fffdf4ed;
+      color: #173d30;
+      padding: 3px 9px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .shopName {
+      font-weight: 600;
+      color: #355948;
+    }
   </style>
   <header>
     <strong class="grow brand"><i>✦</i> twiggy<span>genie</span></strong
@@ -820,6 +836,7 @@
         <select aria-label="Cuisine" id="cuisine">
           <option value="">All cuisines</option></select
         ><select aria-label="Sort dishes" id="sort">
+          <option value="variety">Discover</option>
           <option value="rating">Top rated</option>
           <option value="eta_minutes">Fastest first</option>
           <option value="price">Lowest price</option></select
@@ -1174,7 +1191,9 @@
       let matches = list.filter((d) => d.name.toLowerCase().includes(term));
       if (!matches.length)
         matches = list.filter((d) =>
-          [d.shop, d.cuisine].some((field) => field.toLowerCase().includes(term)),
+          [d.shop, d.cuisine].some((field) =>
+            field.toLowerCase().includes(term),
+          ),
         );
       let related = false;
       if (term && !matches.length) {
@@ -1188,24 +1207,32 @@
       );
       let key = $("sort").value;
       matches.sort((a, b) =>
-        key === "rating" ? b.rating - a.rating : a[key] - b[key],
+        key === "rating" || key === "variety"
+          ? b.rating - a.rating
+          : a[key] - b[key],
       );
       $("subtitle").textContent =
         matches.length + (related ? " related dishes" : " dishes");
+      if (key === "variety") matches = diversify(matches);
+      const usedPhotos = new Map();
       for (let d of matches.slice(0, count)) {
         let a = el($("grid"), "article", "");
         a.dataset.kind = d.veg_type;
         let art = el(a, "div", "");
         art.className = "cover";
-        const photo = dishPhoto(d.name);
+        const base = baseName(d.name);
+        if (!usedPhotos.has(base)) usedPhotos.set(base, new Set());
+        const photo = dishPhoto(d.name, d.restaurant_id, usedPhotos.get(base));
         if (photo) {
           art.style.setProperty("--sheet", "url(" + photo.file + ")");
           art.style.setProperty("--photo", photo.position);
           art.setAttribute("role", "img");
           art.setAttribute("aria-label", photo.name + " · AI illustration");
+          if (variant(d.name))
+            el(art, "span", variant(d.name)).className = "serving";
         } else art.hidden = true;
         el(a, "div", d.cuisine).className = "cuisine";
-        el(a, "small", d.shop + " · ★ " + d.rating);
+        el(a, "small", d.shop + " · ★ " + d.rating).className = "shopName";
         el(a, "strong", d.name).style.fontSize = "18px";
         el(
           a,

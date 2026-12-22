@@ -340,11 +340,18 @@ const server = app.listen(0, "127.0.0.1", async () => {
   }
 });
 const { ground } = require("./groq");
-const dosaMatches = require("./commerce").run(
-  {profile:{city:"Bengaluru",diet:"veg",allergens:[],budget:500},items:[],orders:[]},
-  "search_restaurants",{query:"Dosa"}
-).restaurants.flatMap(r=>r.dishes);
-assert.ok(dosaMatches.length && dosaMatches.every(d=>/dosa/i.test(d.name)));
+const dosaMatches = require("./commerce")
+  .run(
+    {
+      profile: { city: "Bengaluru", diet: "veg", allergens: [], budget: 500 },
+      items: [],
+      orders: [],
+    },
+    "search_restaurants",
+    { query: "Dosa" },
+  )
+  .restaurants.flatMap((r) => r.dishes);
+assert.ok(dosaMatches.length && dosaMatches.every((d) => /dosa/i.test(d.name)));
 const grounded = ground("Teekha veg khana under 300 no peanuts within 30 min", {
   query: "veg",
   min_spice: 5,
@@ -353,12 +360,25 @@ assert.equal(grounded.query, undefined);
 assert.equal(grounded.max_price, 300);
 assert.equal(grounded.max_eta, 30);
 assert.ok(grounded.exclude.includes("peanut"));
-const { dishPhoto } = require("./photos");
+const { dishPhoto, diversify, baseName } = require("./photos");
 const photos = new Set();
+const rotations = new Map();
 for (const d of require("./data/dishes")) {
-  const photo = dishPhoto(d.name);
+  const key = baseName(d.name);
+  if (!rotations.has(key)) rotations.set(key, new Set());
+  const used = rotations.get(key);
+  const photo = dishPhoto(d.name, d.restaurant_id, used);
   if (!photo || !d.name.startsWith(photo.name)) throw Error(d.name);
   photos.add(photo.file + photo.position);
 }
 console.log(photos.size, "distinct photos");
-if (photos.size !== 46 || dishPhoto("Unknown")) throw Error("Bad mapping");
+assert.equal(photos.size, 184);
+assert.equal(dishPhoto("Unknown"), null);
+for (let i = 0; i < 12; i++)
+  assert.ok(require("node:fs").existsSync(__dirname + "/dishes" + i + ".jpg"));
+const discovery = diversify(require("./data/dishes"));
+assert.equal(
+  new Set(discovery.slice(0, 46).map((d) => baseName(d.name))).size,
+  46,
+);
+assert.equal(new Set(discovery.map((d) => d.id)).size, 3000);

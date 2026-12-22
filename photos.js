@@ -47,15 +47,42 @@ const photoNames = [
   "Crab Masala",
   "Prawn Curry",
 ];
-function dishPhoto(name) {
+function baseName(name) {
+  return name.split(" (")[0].trim();
+}
+function variant(name) {
+  return name.match(/\((Regular|Large|Combo|Special)\)$/)?.[1] || "";
+}
+function dishPhoto(name, restaurant = "", used = new Set()) {
   const index = photoNames.indexOf(name.split(" (")[0].trim());
   if (index < 0) return null;
   const tile = index % 16;
+  const offset = ["Regular", "Large", "Special", "Combo"].indexOf(
+    variant(name),
+  );
+  let style = (Number(restaurant.slice(1) || 0) + Math.max(0, offset)) % 4;
+  if (used.size === 4) used.clear();
+  while (used.has(style)) style = (style + 1) % 4;
+  used.add(style);
   return {
     name: photoNames[index],
-    file: "/dishes" + Math.floor(index / 16) + ".jpg",
+    file: "/dishes" + (style * 3 + Math.floor(index / 16)) + ".jpg",
+    style,
     position:
       ((tile % 4) * 100) / 3 + "% " + (Math.floor(tile / 4) * 100) / 3 + "%",
   };
 }
-if (typeof module !== "undefined") module.exports = { dishPhoto };
+function diversify(rows) {
+  const groups = new Map();
+  for (const d of rows) {
+    const key = baseName(d.name);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(d);
+  }
+  const result = [];
+  for (let i = 0; result.length < rows.length; i++)
+    for (const group of groups.values()) if (group[i]) result.push(group[i]);
+  return result;
+}
+if (typeof module !== "undefined")
+  module.exports = { dishPhoto, diversify, baseName };
