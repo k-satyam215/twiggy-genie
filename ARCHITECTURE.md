@@ -27,3 +27,6 @@ A random preview ID is stored only in the authenticated aggregate for five minut
 3. Demonstrate failed confirmation reuse and cross-user tracking in test.js.
 4. Explain why intent 5 stays rejected and how the independent high-value test covers the missing branch.
 5. Discuss the missing local dishes. A future version could offer nearby cuisine alternatives and wait for consent. For broader language coverage add a structured language model planner behind the same validators.
+
+## Optional planner
+Chat → Groq tool call → validated search filters → local catalogue → ranked choices → user selection → server preview → explicit approval. No model-generated checkout commands are executed. The server checks for state changes after the network call and rejects stale choices.

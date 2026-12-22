@@ -49,3 +49,11 @@ Codex generated the code, UI, tests and documentation from the supplied brief an
 ## Deployment
 
 Build the Dockerfile with docker build -t twiggy . and run docker run --rm -p 3000:3000 -v twiggy-data:/app/storage twiggy. Alternatively deploy one Node 24 service with npm ci and npm start. Set DB to a writable persistent volume file, configure HTTPS, allow streaming, disable proxy buffering and use /health. Keep one always-on replica. Before public traffic apply edge rate limits, especially to signup and eval token creation. Verify in a private window and rerun the SDK flow against the public origin. No hosted deployment is bundled.
+
+## Groq AI search
+
+Set GROQ_API_KEY in the hosting service's private environment settings. Keep it out of source control. Locally, use a private .env with node --env-file=.env server.js. Enable Groq AI search in chat. Try “Teen sau ke andar teekha veg khana dikhao, no peanuts, 30 min me”. Select a ranked option, review the basket and say “haan”. Direct approvals stay local. If Groq is unavailable, uncheck AI search to use local rules.
+
+The optional planner sends the typed request and prior structured filters to Groq GPT-OSS 120B. Avoid sensitive information. One search tool is exposed to the model. Zod validates its arguments and the server enforces saved profile restrictions. Results, prices and ETAs come from catalogue data. Language interpretation can miss details. Check the preview. Requests are limited to six per token and 24 per server per minute. Provider quotas and fees may apply.
+
+Run node --env-file=.env test-groq.js to exercise a real provider request against a temporary in-memory service. This is separate from the deterministic 40-row results above. Codex implemented and tested this integration.

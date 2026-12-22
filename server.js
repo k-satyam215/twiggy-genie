@@ -9,6 +9,7 @@ const { run, tools, profile, status, check } = require("./commerce"),
   chat = require("./genie");
 const app = express(),
   db = new DatabaseSync(process.env.DB || "twiggy.db");
+const ai = require("./groq");
 db.exec(
   "CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,password TEXT,state TEXT); CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,id TEXT,expires INTEGER)",
 );
@@ -97,6 +98,8 @@ app.post("/api/profile", (q, r) =>
       u.items = [];
       delete u.pending;
       delete u.filters;
+      delete u.options;
+      delete u.discovery;
       delete u.limit;
       return (u.profile = profile.parse(q.body));
     }),
@@ -134,7 +137,36 @@ app.post("/api/chat", async (q, r) => {
   let emit = (v) => r.write(JSON.stringify(v) + "\n"),
     answer;
   try {
-    answer = q.update((u) => chat(u, q.body.text, emit));
+    const message = q.body.text.trim();
+    const direct =
+      /^(yes|no|haan|ha|nahi|confirm|yes please|preview|checkout|view cart|clear( cart)?|add d\d+|pick .+|make it .+|swap .+|my usual|repeat|(?:track|cancel|status)(?: my)?(?: order)?)\W*$/i.test(
+        message,
+      );
+    if (q.body.ai === true && !direct) {
+      q.update((u) => {
+        delete u.ready;
+      });
+      if (!process.env.GROQ_API_KEY)
+        answer =
+          "Groq is not configured. Turn off AI search for local ordering.";
+      else if (!ai.allowed(hash(q.get("Authorization"))))
+        answer = "AI search is busy. Try again in a minute.";
+      else {
+        const before = q.loadUser();
+        emit({ progress: "Finding matches with Groq…" });
+        try {
+          const plan = await ai.plan(message, before.discovery);
+          answer = q.update((u) => {
+            if (JSON.stringify(before) !== JSON.stringify(u))
+              return "Your basket changed. Please search again.";
+            return ai.recommend(u, plan, emit);
+          });
+        } catch {
+          answer =
+            "Groq could not complete the search. Retry or switch to local ordering.";
+        }
+      }
+    } else answer = q.update((u) => chat(u, message, emit));
   } catch (e) {
     q.update((u) => {
       delete u.ready;

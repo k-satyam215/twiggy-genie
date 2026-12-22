@@ -61,6 +61,24 @@ module.exports = function chat(u, text, emit) {
     );
   }
   if (/^(preview|checkout|view cart)$/.test(s)) return preview();
+  const pick = s.match(/^pick ([123]) (d\d{4})$/);
+  if (pick) {
+    const item = u.options?.[Number(pick[1]) - 1];
+    if (!item || item.id.toLowerCase() !== pick[2])
+      return "Please choose from the latest suggestions.";
+    const c = call("add_to_cart", {
+      dish_id: item.id,
+      quantity: item.quantity,
+    });
+    if (c.total > item.limit)
+      throw Error(
+        "This would exceed your meal limit. Clear your basket first.",
+      );
+    u.limit = item.limit;
+    u.filters = item.filters;
+    delete u.options;
+    return preview();
+  }
   let old = u.items.at(-1),
     edit = /make it|swap|less spicy|change it|do kar/.test(s);
   if (edit && !old) return "Which dish should I start with?";

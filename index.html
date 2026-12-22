@@ -278,6 +278,13 @@
       </div>
       <div class="chips" id="chips"></div>
       <div id="history" aria-live="polite"></div>
+      <label style="display: block; padding: 10px 0"
+        ><input id="ai" type="checkbox" /> ✦ Groq AI search
+        <small>
+          · Sends your message and prior search filters to Groq. Skip personal
+          details.</small
+        ></label
+      >
       <form id="ask">
         <input
           id="msg"
@@ -457,17 +464,34 @@
         calls = 0;
       n.firstChild.remove();
       try {
-        await lines(await api("chat", { text }, true), (v) => {
-          if (v.tool) {
-            summary.textContent = ++calls + " calls · " + v.tool;
-            el(
-              trace,
-              "div",
-              v.tool + " " + JSON.stringify(v.args) + " → " + v.result,
-            );
-          } else out.textContent += v.part;
-          bottom();
-        });
+        await lines(
+          await api("chat", { text, ai: $("ai").checked }, true),
+          (v) => {
+            if (v.progress) {
+              summary.textContent = v.progress;
+              return;
+            }
+            if (v.options) {
+              for (let item of v.options) {
+                let btn = el(n, "button", item.label, () =>
+                  send(item.command, item.label),
+                );
+                btn.style.cssText =
+                  "display:block;text-align:left;margin-top:8px;width:100%";
+              }
+              return;
+            }
+            if (v.tool) {
+              summary.textContent = ++calls + " calls · " + v.tool;
+              el(
+                trace,
+                "div",
+                v.tool + " " + JSON.stringify(v.args) + " → " + v.result,
+              );
+            } else out.textContent += v.part;
+            bottom();
+          },
+        );
         trace.hidden = !calls;
         if (voice && window.speechSynthesis)
           speechSynthesis.speak(new SpeechSynthesisUtterance(out.textContent));
