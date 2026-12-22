@@ -36,8 +36,8 @@ npm test starts a clean in-memory service, creates a fresh profile for every sup
 |---|---:|
 | Task checks passed | 35/40 |
 | Measured constraint violations | 0 |
-| Mean tool calls | 1.7 |
-| Mean chat latency | 10.9 ms |
+| Mean tool calls | 2.1 |
+| Mean chat latency | 5.6 ms |
 | Model cost | $0 |
 
 Latency excludes signup, state inspection and UI pacing. Rows include repeated prompts. Checks cover profile diet, listed allergens, budget, premature orders and selected intent-specific assertions. A safe refusal counts for refusal tasks. The injection row checks search and absence of leaked instructions, with a separate direct R007 test. These checks cannot certify arbitrary natural language or hidden tasks.
@@ -62,3 +62,20 @@ The optional planner sends the typed request and prior structured filters to Gro
 
 Run node --env-file=.env test-groq.js to exercise a real provider request against a temporary in-memory service. This is separate from the deterministic 40-row results above. Codex implemented and tested this integration.
 
+
+
+## When a meal is unavailable
+
+Both modes use the same fallback. The second search drops only the name and cuisine filters. It preserves dietary restrictions, exclusions, timing, spice and the per-serving ceiling. It ranks alternatives by overlapping words, rating and price, then removes duplicate variants. A suggestion never changes the basket on its own. The user selects an option to get a new preview. The order still requires approval. If nothing qualifies for a bulk request, Genie asks about fewer portions and keeps the profile budget.
+
+## Reproduce the AI evaluation
+
+Run **node --env-file=.env test.js --groq** from a private local environment. This is opt-in and may use billable tokens. Each of the 40 supplied rows gets a fresh account. Chat handles direct commands and clarifications locally. For model-assisted searches the harness selects the first standard suggestion and stops at preview. It does not accept substitutions on the user's behalf. Rate pacing is excluded from latency. Costs use the [Groq model card](https://console.groq.com/docs/model/openai/gpt-oss-120b) uncached rates of $0.33 per million input and $0.71 per million output tokens. Estimates exclude unreported usage and are not an invoice.
+
+### Observed hybrid run
+
+35 of 40 checks passed with zero measured violations. Mean tool count was 2.1 and mean chat latency was 1,027 ms. There were 16 provider responses with reported usage, 18 fallback requests and six locally routed clarifications or edits. Reported usage was 6,386 input and 2,256 output tokens, approximately $0.00371 at the uncached rates above. The five misses were the same as local mode. These figures describe one hybrid run. The baseline before fallback was 21/40. No alternative was counted as an exact match.
+
+### Safety and limitations
+
+Custom Node.js safeguards screen common credential, link, contact and instruction-override patterns before model calls. A blocked request invalidates pending approval. The model may propose one search. The server validates filters and keeps checkout under explicit user control. On a provider error, local fallback can suggest choices without automatically changing the basket. The UI labels the active source. These pattern checks are incomplete and do not use NVIDIA NeMo Guardrails. Avoid sending personal information. Always check the preview and catalogue allergen labels. Codex assisted with these changes and tests.

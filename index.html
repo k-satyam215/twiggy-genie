@@ -524,7 +524,113 @@
         display: none;
       }
     }
-      #ask button { white-space: nowrap; flex-shrink: 0; }
+    #ask button {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .planner {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin: 16px 0 10px;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: #e9efe6;
+    }
+    .planner label {
+      font-weight: 650;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    #ai {
+      appearance: none;
+      width: 36px;
+      height: 21px;
+      border-radius: 16px;
+      background: #738279;
+      padding: 3px;
+      border: none;
+      cursor: pointer;
+      margin: 0;
+    }
+    #ai:before {
+      content: "";
+      display: block;
+      background: white;
+      height: 15px;
+      width: 15px;
+      border-radius: 50%;
+      transition: transform 0.15s;
+    }
+    #ai:checked {
+      background: #185640;
+    }
+    #ai:checked:before {
+      transform: translateX(15px);
+    }
+    .planner small {
+      line-height: 1.4;
+      font-size: 12px;
+    }
+    .source {
+      display: block;
+      color: #285541;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .bubble details {
+      margin: 5px 0 8px;
+      font-size: 12px;
+    }
+    .bubble .choice {
+      display: grid;
+      width: 100%;
+      text-align: left;
+      margin: 9px 0 0;
+      border-color: #c8d8cc;
+      gap: 4px;
+      background: #f6faf4;
+    }
+    .choice:hover {
+      background: #fff4d8;
+      border-color: #d4833d;
+    }
+    .choice:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+    #guidance {
+      background: #f3f6f0;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 15px;
+    }
+    #guidance small {
+      display: block;
+    }
+    #history:not(:empty) {
+      padding: 6px 0;
+    }
+    #ask[aria-busy="true"] button {
+      opacity: 0.55;
+      cursor: progress;
+    }
+    @media (max-width: 620px) {
+      .planner {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .bubble {
+        max-width: 98%;
+      }
+    }
   </style>
   <header>
     <strong class="grow brand"><i>✦</i> twiggy<span>genie</span></strong
@@ -610,16 +716,24 @@
       </div>
       <div class="chips" id="chips"></div>
       <div id="history" aria-live="polite"></div>
-      <label style="display: block; padding: 10px 0"
-        ><input id="ai" type="checkbox" /> ✦ Groq AI search
-        <small>
-          · Sends your message and prior search filters to Groq. Skip personal
-          details.</small
-        ></label
-      >
+      <div class="planner">
+        <label
+          ><input
+            id="ai"
+            type="checkbox"
+            role="switch"
+            aria-describedby="privacy"
+          />Groq AI search</label
+        >
+        <small id="privacy"
+          >When on, Groq receives your message and prior filters. Leave out
+          personal details.</small
+        >
+      </div>
       <form id="ask">
         <input
           id="msg"
+          aria-label="Message Genie"
           placeholder="Try “spicy veg under ₹300”"
           required
           maxlength="600"
@@ -650,6 +764,11 @@
     <aside id="side">
       <h2>Your basket</h2>
       <small id="prefs"></small>
+      <div id="guidance">
+        <strong style="font-size: 14px; letter-spacing: 0">Order checks</strong
+        ><small id="limits"></small
+        ><small>Review your total before confirming.</small>
+      </div>
       <hr />
       <div id="cart"></div>
       <hr />
@@ -795,6 +914,8 @@
     async function send(text, label, voice = false) {
       if (busy) return;
       busy = true;
+      $("ask").setAttribute("aria-busy", "true");
+      document.querySelectorAll(".choice").forEach((b) => (b.disabled = true));
       $("msg").value = "";
       bubble(label || text, true);
       $("ask").scrollIntoView({ block: "center" });
@@ -804,11 +925,19 @@
         out = el(n, "div", ""),
         calls = 0;
       n.firstChild.remove();
+      const source = el(n, "span", "Genie · Local");
+      source.className = "source";
+      n.prepend(source);
       try {
         await lines(
           await api("chat", { text, ai: $("ai").checked }, true),
           (v) => {
+            if (v.mode) source.textContent = v.mode;
+            if (v.fallback) return;
+            if (v.engine === "openai/gpt-oss-120b")
+              source.textContent = "Genie · Groq AI";
             if (v.progress) {
+              source.textContent = "Genie · Searching…";
               summary.textContent = v.progress;
               return;
             }
@@ -817,8 +946,12 @@
                 let btn = el(n, "button", item.label, () =>
                   send(item.command, item.label),
                 );
-                btn.style.cssText =
-                  "display:block;text-align:left;margin-top:8px;width:100%";
+                btn.className = "choice";
+                const parts = item.label.split(" · ");
+                btn.textContent = parts
+                  .splice(0, parts[0] === "Alternative" ? 2 : 1)
+                  .join(" · ");
+                el(btn, "small", parts.join(" · "));
               }
               return;
             }
@@ -834,6 +967,8 @@
           },
         );
         trace.hidden = !calls;
+        if (source.textContent.includes("Searching"))
+          source.textContent = "Genie";
         if (voice && window.speechSynthesis)
           speechSynthesis.speak(new SpeechSynthesisUtterance(out.textContent));
         await refresh();
@@ -841,6 +976,7 @@
         out.textContent = e.message;
       } finally {
         busy = false;
+        $("ask").setAttribute("aria-busy", "false");
       }
     }
     $("ask").onsubmit = (e) => {
@@ -942,6 +1078,9 @@
       $("bag").textContent = "Bag ₹" + c.total;
       $("prefs").textContent =
         p.diet + " • ₹" + p.budget + " limit • " + p.city;
+      $("limits").textContent = p.allergens.length
+        ? "Excluded by profile · " + p.allergens.join(", ")
+        : "No allergens selected. Add yours in Profile.";
       let box = $("cart");
       box.replaceChildren();
       for (let d of c.items) {
@@ -1032,4 +1171,3 @@
     start().catch((e) => bubble(e.message));
   </script>
 </html>
-

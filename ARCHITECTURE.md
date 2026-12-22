@@ -30,3 +30,9 @@ A random preview ID is stored only in the authenticated aggregate for five minut
 
 ## Optional planner
 Chat → Groq tool call → validated search filters → local catalogue → ranked choices → user selection → server preview → explicit approval. No model-generated checkout commands are executed. The server checks for state changes after the network call and rejects stale choices.
+
+## Failure handling and trust boundaries
+
+The chat endpoint screens text before external processing. Only a single search tool is accepted from the model. A strict Zod schema rejects extra fields. Local checks validate numeric ranges and explicit quantity. A failed planner can use a local parser on a copy of the user state. Only the selected suggestion can change the real basket. A new search clears prior choices. A blocked message also invalidates pending checkout. Unavailable meals trigger a separately labelled alternative search with diet, allergen, price, timing and spice constraints preserved.
+
+Text screening is heuristic. The authoritative controls are authenticated state, catalogue lookups, independent server-side filtering, preview expiry and single-use confirmation. The model never receives checkout tokens. Tests simulate a provider outage, blocked instructions, stale approval, a rejected extra tool field and an unavailable meal.
