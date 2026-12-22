@@ -1,5 +1,9 @@
 # Twiggy Genie
 
+[Open the demo](https://twiggy-genie-1e1a.onrender.com/) · [Architecture](ARCHITECTURE.md) · [Test runs](https://github.com/k-satyam215/twiggy-genie/actions)
+
+Try **Spicy veg under ₹300**, change a quantity and review the updated total before confirming. Browse by cuisine, choose fastest or cheapest, or filter to meals under 30 minutes. The demo may take time to wake up. Its free hosting uses temporary storage, so accounts and orders can reset. Use fictitious information.
+
 A six-city simulated food checkout built with Node 24, Express, SQLite and the official TypeScript MCP SDK. Includes the supplied dataset. No payment or real dispatch.
 
 ## Run
@@ -42,13 +46,13 @@ Failures were 5 (ten portions incompatible with ₹400, so the high-value path w
 
 ## Scope and AI usage
 
-Implemented accounts, filters, safe menus, cart, approvals, simulated tracking, nine typed tools, streamed text and traces, last-order recall, SSE and limited Hinglish. The local agent uses patterns and ranking, without an LLM. It may miss paraphrases, combined constraints or complex edits. Only single-line swaps are supported. No group ordering. Voice is implemented but not microphone-tested. Catalogue labels cannot guarantee food safety.
+Implemented accounts, filters, safe menus, cart, approvals, simulated tracking, nine typed tools, streamed text and traces, last-order recall, SSE and limited Hinglish. Local mode uses rules and ranking. Groq search is opt-in. It may miss paraphrases, combined constraints or complex edits. Only single-line swaps are supported. No group ordering. Voice is implemented but not microphone-tested. Catalogue labels cannot guarantee food safety.
 
-Codex generated the code, UI, tests and documentation from the supplied brief and dataset. Codex used test runs to correct request stream handling and browser tracking. Review the implementation and log further AI-assisted changes before submission.
+Codex generated the code, UI, tests and documentation from the supplied brief and dataset. Codex used test runs to correct request stream handling and browser tracking. Codex also updated cart editing, the responsive interface, filter handling and regression checks. The GitHub workflow runs offline tests without Groq credentials.
 
 ## Deployment
 
-Build the Dockerfile with docker build -t twiggy . and run docker run --rm -p 3000:3000 -v twiggy-data:/app/storage twiggy. Alternatively deploy one Node 24 service with npm ci and npm start. Set DB to a writable persistent volume file, configure HTTPS, allow streaming, disable proxy buffering and use /health. Keep one always-on replica. Before public traffic apply edge rate limits, especially to signup and eval token creation. Verify in a private window and rerun the SDK flow against the public origin. No hosted deployment is bundled.
+Build the Dockerfile with docker build -t twiggy . and run docker run --rm -p 3000:3000 -v twiggy-data:/app/storage twiggy. Alternatively deploy one Node 24 service with npm ci and npm start. Set DB to a writable persistent volume file, configure HTTPS, allow streaming, disable proxy buffering and use /health. Keep one always-on replica. Before public traffic apply edge rate limits, especially to signup and eval token creation. Verify in a private window and rerun the SDK flow against the public origin. The public demo uses Render Free.
 
 ## Groq AI search
 
@@ -57,3 +61,4 @@ Set GROQ_API_KEY in the hosting service's private environment settings. Keep it 
 The optional planner sends the typed request and prior structured filters to Groq GPT-OSS 120B. Avoid sensitive information. One search tool is exposed to the model. Zod validates its arguments and the server enforces saved profile restrictions. Results, prices and ETAs come from catalogue data. Language interpretation can miss details. Check the preview. Requests are limited to six per token and 24 per server per minute. Provider quotas and fees may apply.
 
 Run node --env-file=.env test-groq.js to exercise a real provider request against a temporary in-memory service. This is separate from the deterministic 40-row results above. Codex implemented and tested this integration.
+

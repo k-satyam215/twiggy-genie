@@ -86,6 +86,7 @@ const server = app.listen(0, "127.0.0.1", async () => {
       costUSD: 0,
     });
     assert.equal(violations, 0);
+    assert.ok(success >= 35, "Sample performance regressed below baseline");
     let p = { city: "Bengaluru", diet: "veg", budget: 5000 };
     let { token } = await api("eval/token", p);
     async function connect(token) {
@@ -227,3 +228,4 @@ assert.equal(grounded.query, undefined);
 assert.equal(grounded.max_price, 300);
 assert.equal(grounded.max_eta, 30);
 assert.ok(grounded.exclude.includes("peanut"));
+
