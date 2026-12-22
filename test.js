@@ -348,3 +348,12 @@ assert.equal(grounded.query, undefined);
 assert.equal(grounded.max_price, 300);
 assert.equal(grounded.max_eta, 30);
 assert.ok(grounded.exclude.includes("peanut"));
+const { dishPhoto } = require("./photos");
+const photos = new Set();
+for (const d of require("./data/dishes")) {
+  const photo = dishPhoto(d.name);
+  if (!photo || !d.name.startsWith(photo.name)) throw Error(d.name);
+  photos.add(photo.file + photo.position);
+}
+console.log(photos.size, "distinct photos");
+if (photos.size !== 46 || dishPhoto("Unknown")) throw Error("Bad mapping");

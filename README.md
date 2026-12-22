@@ -87,7 +87,7 @@ Custom Node.js safeguards screen common credential, link, contact and instructio
 - Search the dish browser for “meetha” or “nashta”. If literal matching fails, a small bilingual food vocabulary and cosine similarity surface related dishes. This is a hand-authored concept vector, without a hosted embedding service.
 - For a group meal, add a dish, choose **Invite friends** and share the private link. Opening it in another browser shows the matching restaurant. Friends select **Suggest**. The host chooses **Refresh suggestions**, adds a suggestion and approves the preview. Links expire after 30 minutes. Closing or replacing a link revokes it. Anyone holding the link can suggest, so keep it private.
 - The model proposes a search, the commerce layer executes it, and a deterministic critic checks candidates against catalogue prices, city, diet, exclusions, spice, ETA and total. Recently ordered dishes get a small ranking bonus in top-rated AI results. No purchase can be completed by the planner. The critic and bounded fallback are implemented in Node.js.
-- Codex assisted with storage, critic, tests, interface, report and group suggestions. Cuisine images were generated with AI and illustrate categories only.
+- Codex assisted with storage, critic, tests, interface, report and group suggestions. AI illustrations match 46 base dishes by name. Size and combo variants share the same illustration. Unknown dishes hide the photo.
 
 ## Persistent storage
 

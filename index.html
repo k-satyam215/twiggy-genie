@@ -654,13 +654,14 @@
       width: 100%;
       aspect-ratio: 1;
       translate: 0 -50%;
-      background-image: url(/cuisine.png);
-      background-size: 400% 200%;
+      background-image: var(--sheet);
+      background-size: 400% 400%;
       background-position: var(--photo);
+      transform: scale(1.06);
       transition: transform 0.3s;
     }
     article:hover .cover:before {
-      transform: scale(1.05);
+      transform: scale(1.1);
     }
     #group button,
     #join button {
@@ -826,7 +827,7 @@
       </div>
       <div id="join"></div>
       <small
-        >AI imagery represents cuisines. See dish details for ingredients and
+        >AI dish illustrations may differ from actual servings. Check listed
         allergens.</small
       >
       <div id="grid"></div>
@@ -902,6 +903,7 @@
     <button id="logout">Log out</button>
     <div id="notice"></div>
   </dialog>
+  <script src="/photos.js"></script>
   <script src="/concepts.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
@@ -1095,16 +1097,7 @@
       count = 8;
       cards();
     };
-    const cuisines = [
-      "South Indian",
-      "Chinese",
-      "Biryani",
-      "Street Food",
-      "Healthy",
-      "Desserts",
-      "North Indian",
-      "Seafood",
-    ];
+
     const params = new URLSearchParams(location.hash.slice(1)),
       invite = params.get("invite"),
       restaurant = params.get("shop");
@@ -1202,11 +1195,13 @@
         a.dataset.kind = d.veg_type;
         let art = el(a, "div", "");
         art.className = "cover";
-        let idx = Math.max(0, cuisines.indexOf(d.cuisine));
-        art.style.setProperty(
-          "--photo",
-          ((idx % 4) * 100) / 3 + "% " + (idx < 4 ? 0 : 100) + "%",
-        );
+        const photo = dishPhoto(d.name);
+        if (photo) {
+          art.style.setProperty("--sheet", "url(" + photo.file + ")");
+          art.style.setProperty("--photo", photo.position);
+          art.setAttribute("role", "img");
+          art.setAttribute("aria-label", photo.name + " · AI illustration");
+        } else art.hidden = true;
         el(a, "div", d.cuisine).className = "cuisine";
         el(a, "small", d.shop + " · ★ " + d.rating);
         el(a, "strong", d.name).style.fontSize = "18px";
@@ -1360,4 +1355,3 @@
     start().catch((e) => bubble(e.message));
   </script>
 </html>
-
