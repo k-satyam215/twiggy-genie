@@ -79,6 +79,16 @@ module.exports = function chat(u, text, emit) {
     delete u.options;
     return preview();
   }
+  const line = s.match(/^quantity (d[0-9]{4}) ([+-])$/);
+  if (line) {
+    require("./commerce").editLine(
+      u,
+      line[1].toUpperCase(),
+      line[2] === "+" ? 1 : -1,
+    );
+    call("view_cart");
+    return u.items.length ? preview() : "Your basket is empty.";
+  }
   let old = u.items.at(-1),
     edit = /make it|swap|less spicy|change it|do kar/.test(s);
   if (edit && !old) return "Which dish should I start with?";

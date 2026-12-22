@@ -28,7 +28,9 @@ function norm(a) {
     .toLowerCase()
     .replace(/[ -]/g, "_")
     .replace(/s$/, "")
-    .replace(/^milk$/, "dairy")
+    .replace(/^(milk|lactose|butter|cheese)$/, "dairy")
+    .replace(/^(prawn|shrimp|crab)$/, "shellfish")
+    .replace(/^soya$/, "soy")
     .replace(/^(nuts?|almond|cashew|walnut)$/, "tree_nut")
     .replace(/^groundnut$/, "peanut");
 }
@@ -47,6 +49,27 @@ function safe(p, d) {
 }
 function check(ok, msg) {
   if (!ok) throw Error(msg);
+}
+function editLine(u, id, change) {
+  const dish = u.items.find((d) => d.id === id);
+  check(dish, "That item is no longer in your basket.");
+  const next = dish.quantity + change;
+  check(next >= 0 && next <= 100, "Quantity must be between 0 and 100.");
+  const total =
+    u.items.reduce((sum, d) => sum + d.quantity * d.price, 0) +
+    change * dish.price;
+  check(
+    total <= Math.min(u.limit ?? Infinity, u.profile.budget),
+    "That exceeds your meal limit.",
+  );
+  dish.quantity = next;
+  u.items = u.items.filter((d) => d.quantity);
+  delete u.pending;
+  delete u.ready;
+  if (!u.items.length) {
+    delete u.limit;
+    delete u.filters;
+  }
 }
 const restaurant = z.object({
   id: str,
@@ -304,3 +327,5 @@ for (let name of ["track_order", "cancel_order"])
     return status(o);
   });
 module.exports = { run, tools, profile, status, safe, check };
+
+module.exports.editLine = editLine;

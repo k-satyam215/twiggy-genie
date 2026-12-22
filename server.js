@@ -109,6 +109,14 @@ app.get("/api/state", (q, r) => {
   let u = q.loadUser();
   r.json({
     profile: u.profile,
+    approval:
+      u.pending &&
+      u.pending.expires_at > Date.now() &&
+      u.ready === u.pending.confirmation_id
+        ? u.pending.asked
+          ? "again"
+          : "ready"
+        : null,
     cart: run(u, "view_cart"),
     orders: u.orders.slice(0, 5).map(status),
   });
@@ -139,7 +147,7 @@ app.post("/api/chat", async (q, r) => {
   try {
     const message = q.body.text.trim();
     const direct =
-      /^(yes|no|haan|ha|nahi|confirm|yes please|preview|checkout|view cart|clear( cart)?|add d\d+|pick .+|make it .+|swap .+|my usual|repeat|(?:track|cancel|status)(?: my)?(?: order)?)\W*$/i.test(
+      /^(yes|no|haan|ha|nahi|confirm|yes please|preview|checkout|view cart|clear( cart)?|quantity d\d{4} [+-]|add d\d+|pick .+|make it .+|swap .+|my usual|repeat|(?:track|cancel|status)(?: my)?(?: order)?)\W*$/i.test(
         message,
       );
     if (q.body.ai === true && !direct) {

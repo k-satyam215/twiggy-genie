@@ -132,6 +132,14 @@ const server = app.listen(0, "127.0.0.1", async () => {
         /closed/,
       );
     run(user, "add_to_cart", { dish_id: "D0001" });
+    const { editLine } = require("./commerce");
+    run(user, "preview_order");
+    editLine(user, "D0001", 1);
+    assert.equal(user.pending, undefined);
+    assert.equal(user.items[0].quantity, 2);
+    user.limit = 686;
+    assert.throws(() => editLine(user, "D0001", 1), /limit/);
+    editLine(user, "D0001", -1);
     let preview = run(user, "preview_order");
     user.pending.expires_at = 0;
     assert.throws(
