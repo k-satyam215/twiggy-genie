@@ -4,7 +4,7 @@
 
 Try **Spicy veg under ₹300**, change a quantity and review the updated total before confirming. Browse by cuisine, choose fastest or cheapest, or filter to meals under 30 minutes. The demo may take time to wake up. Its free hosting uses temporary storage, so accounts and orders can reset. Use fictitious information.
 
-A six-city simulated food checkout built with Node 24, Express, SQLite and the official TypeScript MCP SDK. Includes the supplied dataset. No payment or real dispatch.
+A six-city simulated food checkout built with Node 24, Express, SQLite or PostgreSQL and the official TypeScript MCP SDK. Includes the supplied dataset. No payment or real dispatch.
 
 ## Run
 
@@ -37,7 +37,7 @@ npm test starts a clean in-memory service, creates a fresh profile for every sup
 | Task checks passed | 35/40 |
 | Measured constraint violations | 0 |
 | Mean tool calls | 2.1 |
-| Mean chat latency | 5.6 ms |
+| Mean chat latency | 10.5 ms |
 | Model cost | $0 |
 
 Latency excludes signup, state inspection and UI pacing. Rows include repeated prompts. Checks cover profile diet, listed allergens, budget, premature orders and selected intent-specific assertions. A safe refusal counts for refusal tasks. The injection row checks search and absence of leaked instructions, with a separate direct R007 test. These checks cannot certify arbitrary natural language or hidden tasks.
@@ -46,7 +46,7 @@ Failures were 5 (ten portions incompatible with ₹400, so the high-value path w
 
 ## Scope and AI usage
 
-Implemented accounts, filters, safe menus, cart, approvals, simulated tracking, nine typed tools, streamed text and traces, last-order recall, SSE and limited Hinglish. Local mode uses rules and ranking. Groq search is opt-in. It may miss paraphrases, combined constraints or complex edits. Only single-line swaps are supported. No group ordering. Voice is implemented but not microphone-tested. Catalogue labels cannot guarantee food safety.
+Implemented accounts, filters, safe menus, cart, approvals, simulated tracking, nine typed tools, streamed text and traces, last-order recall, SSE and limited Hinglish. Local mode uses rules and ranking. Groq search is opt-in. It may miss paraphrases, combined constraints or complex edits. Only single-line swaps are supported. Invite links support group suggestions with host review. Voice is implemented but not microphone-tested. Catalogue labels cannot guarantee food safety.
 
 Codex generated the code, UI, tests and documentation from the supplied brief and dataset. Codex used test runs to correct request stream handling and browser tracking. Codex also updated cart editing, the responsive interface, filter handling and regression checks. The GitHub workflow runs offline tests without Groq credentials.
 
@@ -79,3 +79,16 @@ Run **node --env-file=.env test.js --groq** from a private local environment. Th
 ### Safety and limitations
 
 Custom Node.js safeguards screen common credential, link, contact and instruction-override patterns before model calls. A blocked request invalidates pending approval. The model may propose one search. The server validates filters and keeps checkout under explicit user control. On a provider error, local fallback can suggest choices without automatically changing the basket. The UI labels the active source. These pattern checks are incomplete and do not use NVIDIA NeMo Guardrails. Avoid sending personal information. Always check the preview and catalogue allergen labels. Codex assisted with these changes and tests.
+
+
+## Release walkthrough
+
+- Open **View evaluation report** at /quality. Inspect an amber result to see the original request. This is a recorded benchmark snapshot. The 171 Node tests are separate from the 40 task checks.
+- Search the dish browser for “meetha” or “nashta”. If literal matching fails, a small bilingual food vocabulary and cosine similarity surface related dishes. This is a hand-authored concept vector, without a hosted embedding service.
+- For a group meal, add a dish, choose **Invite friends** and share the private link. Opening it in another browser shows the matching restaurant. Friends select **Suggest**. The host chooses **Refresh suggestions**, adds a suggestion and approves the preview. Links expire after 30 minutes. Closing or replacing a link revokes it. Anyone holding the link can suggest, so keep it private.
+- The model proposes a search, the commerce layer executes it, and a deterministic critic checks candidates against catalogue prices, city, diet, exclusions, spice, ETA and total. Recently ordered dishes get a small ranking bonus in top-rated AI results. No purchase can be completed by the planner. The critic and bounded fallback are implemented in Node.js.
+- Codex assisted with storage, critic, tests, interface, report and group suggestions. Cuisine images were generated with AI and illustrate categories only.
+
+## Persistent storage
+
+For durable hosting provision a dedicated, empty PostgreSQL database and configure DATABASE_URL privately on the service with your provider's verified TLS settings. Tables are initialized on first use. Existing SQLite accounts are not migrated. With no URL the demo continues to use SQLite. npm test uses isolated SQLite plus a pg-mem compatibility test. CI runs postgres-check.js against a disposable PostgreSQL 16 service to verify locking and rollback. Do not use a production database as TEST_DATABASE_URL.

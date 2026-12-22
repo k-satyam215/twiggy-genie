@@ -36,3 +36,11 @@ Chat → Groq tool call → validated search filters → local catalogue → ran
 The chat endpoint screens text before external processing. Only a single search tool is accepted from the model. A strict Zod schema rejects extra fields. Local checks validate numeric ranges and explicit quantity. A failed planner can use a local parser on a copy of the user state. Only the selected suggestion can change the real basket. A new search clears prior choices. A blocked message also invalidates pending checkout. Unavailable meals trigger a separately labelled alternative search with diet, allergen, price, timing and spice constraints preserved.
 
 Text screening is heuristic. The authoritative controls are authenticated state, catalogue lookups, independent server-side filtering, preview expiry and single-use confirmation. The model never receives checkout tokens. Tests simulate a provider outage, blocked instructions, stale approval, a rejected extra tool field and an unavailable meal.
+
+## Storage, suggestions and ranking
+
+storage.js uses SQLite BEGIN IMMEDIATE or PostgreSQL SELECT FOR UPDATE inside a transaction. A state change is committed only after its synchronous callback succeeds. The planner runs outside this lock and checks for intervening state changes. PostgreSQL uses a separate pooled connection per transaction. The earlier single-process storage discussion applies to SQLite.
+
+Group links contain a random capability in the URL fragment. The host stores its digest alongside restaurant, expiry and a list of unique requests. The server checks the guest profile, simulates adding the dish against a clone of the host basket, and stores only the suggestion. The host explicitly adds a dish through the normal checkout flow. Guests cannot use the invitation as a bearer token.
+
+concepts.js maps food terms to binary vectors. retrieval.js ranks alternatives and checks suggestions independently of model text. The evaluation page shows a historical snapshot and must be updated after changing the benchmark.

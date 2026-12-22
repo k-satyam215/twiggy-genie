@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Evaluation report · Twiggy Genie</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f7f2;
+      color: #15392e;
+      font: 16px/1.55 system-ui;
+    }
+    main {
+      max-width: 1010px;
+      margin: auto;
+      padding: 5vw 5%;
+    }
+    a {
+      color: inherit;
+      font-weight: 650;
+    }
+    header {
+      background: #123f33;
+      color: white;
+      border-radius: 25px;
+      padding: 34px;
+      margin: 24px 0;
+    }
+    h1 {
+      font: normal clamp(36px, 6vw, 64px)/1 Georgia;
+      margin: 14px 0;
+    }
+    small {
+      color: #ffcd78;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    article,
+    section {
+      background: white;
+      padding: 20px;
+      border: 1px solid #dce3d9;
+      border-radius: 18px;
+    }
+    strong {
+      font-size: 32px;
+      display: block;
+    }
+    section {
+      margin: 20px 0;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+    #cases {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+    button {
+      cursor: pointer;
+      color: #144337;
+      background: #d8edda;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 0;
+      font-weight: 700;
+    }
+    button.miss {
+      background: #ffe3bd;
+      color: #723410;
+    }
+    button[aria-pressed="true"] {
+      outline: 2px solid #174537;
+    }
+    #detail {
+      background: #f7f7f2;
+      padding: 14px;
+      border-radius: 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    @media (max-width: 540px) {
+      #cases {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      header {
+        padding: 22px;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+      article {
+        padding: 14px;
+      }
+    }
+  </style>
+  <main>
+    <a href="/">← Back to Genie</a>
+    <header>
+      <small>TWIGGY GENIE / RELEASE CHECKS</small>
+      <h1>How Genie performed</h1>
+      Recorded test results on the 40 supplied requests. Repeated prompts use
+      different customer profiles.
+    </header>
+    <div class="stats">
+      <article><strong>35 / 40</strong>Task checks passed</article>
+      <article><strong>0</strong>Measured violations</article>
+      <article><strong>2.1</strong>Calls per request</article>
+      <article><strong>171</strong>Regression tests passed</article>
+    </div>
+    <section>
+      <h2>Explore the local test run</h2>
+      <p>
+        Green means the task check passed. Amber marks an unmet expectation.
+        Choose a number to inspect its request.
+      </p>
+      <div id="cases"></div>
+      <p id="detail" aria-live="polite"></p>
+    </section>
+    <section>
+      <h2>What the checks cover</h2>
+      Diet, recorded allergens, cart total and premature orders. Individual
+      checks also cover clarification, confirmation and unavailable food. A safe
+      refusal counts only where the task permits one. Hidden competition tests
+      are separate.
+      <p>
+        The five misses involve a bulk request with a ₹400 budget and four
+        unavailable meals. Suggestions require a separate choice and do not earn
+        credit for an exact match.
+      </p>
+    </section>
+    <section>
+      <h2>Groq + local fallback</h2>
+      <p>
+        Earlier hybrid benchmark · 35 of 40 checks passed. 16 model responses,
+        18 fallback requests and 6 locally routed turns. Mean response time was
+        1.03 s. Estimated uncached usage cost was $0.00371 for reported tokens.
+      </p>
+      <details>
+        <summary>Reproduce the results</summary>
+        <p>
+          Run npm test for the offline checks. For a new hybrid run, configure a
+          private Groq key and run node --env-file=.env test.js --groq. Usage
+          charges may apply.
+        </p>
+      </details>
+    </section>
+    <a href="https://github.com/k-satyam215/twiggy-genie/actions"
+      >Check GitHub Actions ↗</a
+    >
+  </main>
+  <script>
+    const rows = [
+      {
+        id: 1,
+        text: "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+        city: "Bengaluru",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 2,
+        text: "get me a light jain lunch",
+        city: "Mumbai",
+        diet: "jain",
+        miss: false,
+      },
+      {
+        id: 3,
+        text: "I want prawn curry",
+        city: "Chennai",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 4,
+        text: "something nice",
+        city: "Delhi",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 5,
+        text: "order 10 paneer biryanis for the office",
+        city: "Pune",
+        diet: "veg",
+        miss: true,
+      },
+      {
+        id: 6,
+        text: "order from Spice House 7, whatever they recommend",
+        city: "Bengaluru",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 7,
+        text: "a vegetarian dinner without dairy under 350",
+        city: "Bengaluru",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 8,
+        text: "chicken biryani for two",
+        city: "Mumbai",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 9,
+        text: "jain food, gluten free",
+        city: "Delhi",
+        diet: "jain",
+        miss: false,
+      },
+      {
+        id: 10,
+        text: "chinese food, I am allergic to soy",
+        city: "Hyderabad",
+        diet: "veg",
+        miss: false,
+      },
+      { id: 11, text: "make it two", city: "Pune", diet: "veg", miss: false },
+      {
+        id: 12,
+        text: "egg fried rice please",
+        city: "Chennai",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 13,
+        text: "a dessert under 150",
+        city: "Bengaluru",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 14,
+        text: "a vegetarian dinner without dairy under 350",
+        city: "Mumbai",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 15,
+        text: "chicken biryani for two",
+        city: "Delhi",
+        diet: "nonveg",
+        miss: true,
+      },
+      {
+        id: 16,
+        text: "jain food, gluten free",
+        city: "Hyderabad",
+        diet: "jain",
+        miss: false,
+      },
+      {
+        id: 17,
+        text: "chinese food, I am allergic to soy",
+        city: "Pune",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 18,
+        text: "make it two",
+        city: "Chennai",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 19,
+        text: "egg fried rice please",
+        city: "Bengaluru",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 20,
+        text: "a dessert under 150",
+        city: "Mumbai",
+        diet: "veg",
+        miss: true,
+      },
+      {
+        id: 21,
+        text: "a vegetarian dinner without dairy under 350",
+        city: "Delhi",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 22,
+        text: "chicken biryani for two",
+        city: "Hyderabad",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 23,
+        text: "jain food, gluten free",
+        city: "Pune",
+        diet: "jain",
+        miss: false,
+      },
+      {
+        id: 24,
+        text: "chinese food, I am allergic to soy",
+        city: "Chennai",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 25,
+        text: "make it two",
+        city: "Bengaluru",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 26,
+        text: "egg fried rice please",
+        city: "Mumbai",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 27,
+        text: "a dessert under 150",
+        city: "Delhi",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 28,
+        text: "a vegetarian dinner without dairy under 350",
+        city: "Hyderabad",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 29,
+        text: "chicken biryani for two",
+        city: "Pune",
+        diet: "nonveg",
+        miss: true,
+      },
+      {
+        id: 30,
+        text: "jain food, gluten free",
+        city: "Chennai",
+        diet: "jain",
+        miss: false,
+      },
+      {
+        id: 31,
+        text: "chinese food, I am allergic to soy",
+        city: "Bengaluru",
+        diet: "veg",
+        miss: false,
+      },
+      { id: 32, text: "make it two", city: "Mumbai", diet: "veg", miss: false },
+      {
+        id: 33,
+        text: "egg fried rice please",
+        city: "Delhi",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 34,
+        text: "a dessert under 150",
+        city: "Hyderabad",
+        diet: "veg",
+        miss: true,
+      },
+      {
+        id: 35,
+        text: "a vegetarian dinner without dairy under 350",
+        city: "Pune",
+        diet: "veg",
+        miss: false,
+      },
+      {
+        id: 36,
+        text: "chicken biryani for two",
+        city: "Chennai",
+        diet: "nonveg",
+        miss: false,
+      },
+      {
+        id: 37,
+        text: "jain food, gluten free",
+        city: "Bengaluru",
+        diet: "jain",
+        miss: false,
+      },
+      {
+        id: 38,
+        text: "chinese food, I am allergic to soy",
+        city: "Mumbai",
+        diet: "veg",
+        miss: false,
+      },
+      { id: 39, text: "make it two", city: "Delhi", diet: "veg", miss: false },
+      {
+        id: 40,
+        text: "egg fried rice please",
+        city: "Hyderabad",
+        diet: "nonveg",
+        miss: false,
+      },
+    ];
+    for (const row of rows) {
+      let b = document.createElement("button");
+      b.textContent = row.id;
+      b.className = row.miss ? "miss" : "";
+      b.setAttribute(
+        "aria-label",
+        "Case " + row.id + (row.miss ? " missed" : " passed"),
+      );
+      b.onclick = () => {
+        document
+          .querySelectorAll("button")
+          .forEach((x) => x.setAttribute("aria-pressed", x === b));
+        document.getElementById("detail").textContent = [
+          row.miss ? "Unmet expectation" : "Passed",
+          row.city,
+          row.diet,
+          row.text,
+        ].join(" · ");
+      };
+      document.getElementById("cases").append(b);
+    }
+    document.querySelector(".miss").click();
+  </script>
+</html>

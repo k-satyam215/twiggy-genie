@@ -631,6 +631,72 @@
         max-width: 98%;
       }
     }
+
+    #grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+    }
+    #grid article {
+      grid-template-rows: auto auto auto 1fr auto auto auto;
+      overflow: hidden;
+    }
+    .cover {
+      height: 112px;
+      margin: -18px -18px 4px;
+      position: relative;
+      overflow: hidden;
+      background: #e4e8dd;
+    }
+    .cover:before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      aspect-ratio: 1;
+      translate: 0 -50%;
+      background-image: url(/cuisine.png);
+      background-size: 400% 200%;
+      background-position: var(--photo);
+      transition: transform 0.3s;
+    }
+    article:hover .cover:before {
+      transform: scale(1.05);
+    }
+    #group button,
+    #join button {
+      margin: 5px 3px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    #join:not(:empty),
+    #group:not(:empty) {
+      background: #fbf0db;
+      padding: 12px;
+      border-radius: 14px;
+      margin: 12px 0;
+    }
+    a {
+      color: #185640;
+      font-weight: 600;
+    }
+    #inviteLink {
+      width: 100%;
+      font-size: 12px;
+    }
+    @media (max-width: 600px) {
+      #grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .cover {
+        margin: -12px -12px 0;
+        height: 90px;
+      }
+    }
+    @media (max-width: 355px) {
+      #grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
   <header>
     <strong class="grow brand"><i>✦</i> twiggy<span>genie</span></strong
@@ -758,6 +824,11 @@
           <option value="price">Lowest price</option></select
         ><button id="quick" aria-pressed="false">Under 30 min</button>
       </div>
+      <div id="join"></div>
+      <small
+        >AI imagery represents cuisines. See dish details for ingredients and
+        allergens.</small
+      >
       <div id="grid"></div>
       <button id="more">Show more</button>
     </section>
@@ -772,11 +843,17 @@
       <hr />
       <div id="cart"></div>
       <hr />
+      <div id="group"></div>
       <div id="tracking"></div>
       <small
         >Demo orders only • Allergen checks use catalogue labels. Cross-contact
         is unknown.</small
       >
+      <p>
+        <a href="/quality" target="_blank" rel="noopener"
+          >View evaluation report ↗</a
+        >
+      </p>
     </aside>
   </main>
   <dialog id="modal">
@@ -825,6 +902,7 @@
     <button id="logout">Log out</button>
     <div id="notice"></div>
   </dialog>
+  <script src="/concepts.js"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     let token = localStorage.twiggy || "",
@@ -832,7 +910,7 @@
       list = [],
       stream,
       busy = false,
-      count = 6;
+      count = 8;
     function el(parent, tag, text, fn) {
       let n = document.createElement(tag);
       n.textContent = text;
@@ -1014,16 +1092,100 @@
       cards();
     };
     $("sort").onchange = $("cuisine").onchange = () => {
-      count = 6;
+      count = 8;
       cards();
     };
+    const cuisines = [
+      "South Indian",
+      "Chinese",
+      "Biryani",
+      "Street Food",
+      "Healthy",
+      "Desserts",
+      "North Indian",
+      "Seafood",
+    ];
+    const params = new URLSearchParams(location.hash.slice(1)),
+      invite = params.get("invite"),
+      restaurant = params.get("shop");
+    let hostLink = "";
+    async function suggest(d) {
+      try {
+        await api("group/suggest", { invite, dish_id: d.id });
+        $("join").textContent = "Sent to the host for review · " + d.name;
+      } catch (error) {
+        $("join").textContent = error.message;
+      }
+    }
+    function groupPanel() {
+      let box = $("group");
+      box.replaceChildren();
+      if (!state.cart.items.length || invite) return;
+      el(box, "strong", "Order together").style.fontSize = "17px";
+      el(
+        box,
+        "p",
+        "Friends can suggest dishes for 30 minutes. Only you can add and confirm.",
+      );
+      el(
+        box,
+        "button",
+        state.group ? "Replace link" : "Invite friends",
+        async () => {
+          try {
+            const data = await api("group/create", {});
+            hostLink =
+              location.origin +
+              "/#invite=" +
+              data.invite +
+              "&shop=" +
+              data.shop +
+              "&city=" +
+              encodeURIComponent(state.profile.city);
+            await refresh();
+          } catch (e) {
+            bubble(e.message);
+          }
+        },
+      );
+      if (!state.group) return;
+      if (hostLink) {
+        let field = el(box, "input", "");
+        field.readOnly = true;
+        field.value = hostLink;
+        field.id = "inviteLink";
+        field.setAttribute("aria-label", "Private invitation");
+        el(box, "button", "Copy link", async (e) => {
+          try {
+            await navigator.clipboard.writeText(hostLink);
+            e.target.textContent = "Copied";
+          } catch {
+            field.select();
+          }
+        });
+      }
+      el(box, "button", "Refresh suggestions", refresh);
+      el(box, "button", "Close group", async () => {
+        await api("group/close", {});
+        hostLink = "";
+        await refresh();
+      });
+      for (let item of state.group.requests)
+        el(box, "button", "+ " + item.name + " · ₹" + item.price, () =>
+          send("add " + item.id, "Add " + item.name),
+        );
+    }
     function cards() {
       $("grid").replaceChildren();
+      const term = $("find").value.trim().toLowerCase();
       let matches = list.filter((d) =>
-        (d.name + d.shop + d.cuisine)
-          .toLowerCase()
-          .includes($("find").value.toLowerCase()),
+        (d.name + d.shop + d.cuisine).toLowerCase().includes(term),
       );
+      let related = false;
+      if (term && !matches.length) {
+        related = true;
+        matches = list.filter((d) => similarity(term, d.name) > 0);
+      }
       matches = matches.filter(
         (d) =>
           (!quick || d.eta_minutes < 30) &&
@@ -1033,10 +1195,18 @@
       matches.sort((a, b) =>
         key === "rating" ? b.rating - a.rating : a[key] - b[key],
       );
-      $("subtitle").textContent = matches.length + " dishes";
+      $("subtitle").textContent =
+        matches.length + (related ? " related dishes" : " dishes");
       for (let d of matches.slice(0, count)) {
         let a = el($("grid"), "article", "");
         a.dataset.kind = d.veg_type;
+        let art = el(a, "div", "");
+        art.className = "cover";
+        let idx = Math.max(0, cuisines.indexOf(d.cuisine));
+        art.style.setProperty(
+          "--photo",
+          ((idx % 4) * 100) / 3 + "% " + (idx < 4 ? 0 : 100) + "%",
+        );
         el(a, "div", d.cuisine).className = "cuisine";
         el(a, "small", d.shop + " · ★ " + d.rating);
         el(a, "strong", d.name).style.fontSize = "18px";
@@ -1055,16 +1225,18 @@
           "small",
           "Allergens · " + (d.allergens.join(", ") || "none listed"),
         );
-        el(a, "button", "₹" + d.price + "   + Add", () =>
-          send("add " + d.id, "Add " + d.name),
-        );
+        if (invite) el(a, "button", "Suggest · ₹" + d.price, () => suggest(d));
+        else
+          el(a, "button", "₹" + d.price + "   + Add", () =>
+            send("add " + d.id, "Add " + d.name),
+          );
       }
       $("more").hidden = matches.length <= count;
       if (!matches.length)
         $("grid").textContent = "No matches within your preferences.";
     }
     $("find").oninput = () => {
-      count = 6;
+      count = 8;
       cards();
     };
     $("more").onclick = () => {
@@ -1073,6 +1245,7 @@
     };
     async function refresh() {
       state = await api("state");
+      groupPanel();
       let { profile: p, cart: c } = state;
       $("city").textContent = p.city;
       $("bag").textContent = "Bag ₹" + c.total;
@@ -1127,6 +1300,13 @@
     }
     async function start() {
       if (!token) {
+        if (
+          invite &&
+          Array.from($("town").options).some(
+            (o) => o.value === params.get("city"),
+          )
+        )
+          $("town").value = params.get("city");
         token = localStorage.twiggy = (
           await api("eval/token", profile())
         ).token;
@@ -1139,6 +1319,15 @@
           r.dishes.map((d) => ({ ...d, shop: r.name, cuisine: r.cuisine })),
         )
         .sort((a, b) => b.rating - a.rating || a.eta_minutes - b.eta_minutes);
+      if (invite) {
+        list = list.filter((d) => d.restaurant_id === restaurant);
+        $("join").textContent = list.length
+          ? "Group menu · " +
+            list[0].shop +
+            ". Review Profile before suggesting a dish."
+          : "Check your city and preferences in Profile. No matching group dishes.";
+        $("join").scrollIntoView({ block: "center" });
+      }
       for (const name of [...new Set(list.map((d) => d.cuisine))].sort())
         el($("cuisine"), "option", name);
       cards();
@@ -1171,3 +1360,4 @@
     start().catch((e) => bubble(e.message));
   </script>
 </html>
+
