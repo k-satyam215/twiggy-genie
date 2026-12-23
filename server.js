@@ -103,10 +103,11 @@ app.use(async (req, res, next) => {
     Date.now(),
   );
   if (!row) return res.status(401).json({ error: "Sign in again" });
-  req.loadUser = async () =>
-    JSON.parse(
-      (await sql("SELECT state FROM users WHERE id=?").get(row.id)).state,
-    );
+  req.loadUser = async () => {
+    const user = await sql("SELECT state, email IS NOT NULL AS registered FROM users WHERE id=?").get(row.id);
+    req.registered = Boolean(user.registered);
+    return JSON.parse(user.state);
+  };
   req.owner = row.id;
   req.update = (fn) => store.update(row.id, fn);
   req.logout = () => sql("DELETE FROM sessions WHERE hash=?").run(t);
@@ -134,6 +135,7 @@ app.post("/api/profile", async (q, r) =>
 app.get("/api/state", async (q, r) => {
   let u = await q.loadUser();
   r.json({
+    registered: q.registered,
     profile: u.profile,
     group:
       u.group?.expires > Date.now() &&

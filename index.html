@@ -714,10 +714,110 @@
       font-weight: 600;
       color: #355948;
     }
+
+    #access { padding: 26px; border: 0; border-radius: 26px; color: #183e31; background: #fffefa; box-shadow: 0 20px 80px #10271e38 }
+    #access::backdrop { background: #102b22a8; backdrop-filter: blur(5px) }
+    #access h2 { font-size: 29px; margin: 18px 0 6px }
+    #access p { font-size: 14px; line-height: 1.5; color: #496256; margin: 0 0 16px }
+    #access .mark { color: #b04019; font-size: 13px; letter-spacing: .12em; font-weight: 800 }
+    #credentials { display: grid; align-items: stretch; position: static; background: none; padding: 0; box-shadow: none; border: 0; gap: 10px }
+    #credentials input { border: 1px solid #c9d5cd; padding: 13px; font-size: 16px; margin: 0 }
+    #credentials label { font-weight: 600; font-size: 14px }
+    #credentials input:focus { outline: 2px solid #287456 }
+    #access .secret { position: relative }
+    #credentials #password { padding-right: 76px }
+    #reveal { position: absolute; right: 4px; top: 4px; padding: 8px; font-size: 14px; border: none }
+    #authError { color: #a23013; font-size: 14px }
+    #authError:empty { display: none }
+    #authSubmit { margin-top: 6px; padding: 14px }
+    #switchMode, #guest { width: 100%; margin-top: 10px }
+    #guest { border: none; background: transparent; text-decoration: underline; font-size: 14px }
+    #access button:disabled { opacity: .6 }
+    header { flex-wrap: wrap; gap: 8px }
+    header button { white-space: nowrap }
+    #signIn { color: #184c39; background: #e4f2e8; font-weight: 700 }
+    @media(max-width:540px){
+      header button { padding: 9px 8px; font-size: 13px }
+      header .brand { font-size: 18px }
+      header .brand i, #city { display: none }
+      header { gap: 5px }
+      #access { padding: 20px }
+    }
+
+    /* Navigation and discovery */
+    header { padding-block: 16px; gap: 10px }
+    header button, #quick, .filters select { border-radius: 12px; font-weight: 600 }
+    #city:not(:empty)::before { content: ""; display: inline-block; width: 8px; height: 8px; border: 2px solid #247252; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); margin-right: 8px }
+    #signIn { color: #144833; background: transparent; border-color: transparent }
+    #signIn:hover { background: #e5eee4 }
+    #bag::before, .bagIcon { content: ""; display: inline-block; vertical-align: -4px; width: 19px; height: 19px; margin-right: 7px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M5 7h14l2 14H3zM8 10V6a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") center/contain no-repeat }
+    main { padding-top: 10px }
+    .hero { background: radial-gradient(ellipse at 90% 115%,#387656,transparent 63%),#103d31 }
+    #chips { display:flex; flex-wrap:wrap; overflow:auto; scrollbar-width:thin; gap:7px; margin: 12px 0 }
+    #chips button { flex:none; font-size:13px; padding:9px 13px }
+    #chips button:first-child::before { content: "✦ "; color: #be481e }
+    .planner { margin: 0; padding: 8px 12px; background: transparent }
+    #ask { border-color:#bbcdbf; box-shadow:0 5px 20px #113d3210; bottom: 8px }
+    #ask:focus-within { outline:2px solid #257552 }
+    #ask input:focus { outline:none }
+    #ask #mic { font-size:0; padding:11px }
+    #mic svg { width:19px; height:19px }
+    #history:empty { display:none }
+    .discovery { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 9px }
+    #find { min-width:0; flex:1 1 245px; height:44px; padding-left:38px; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23506a5b' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 12px center/18px no-repeat }
+    .discovery .filters { margin:0; display:flex; align-items:center; gap:6px }
+    .discovery .filters > * { margin:0; height:44px; font-size:13px }
+    #subtitle { background:#e7eee5; color:#295642; padding:4px 10px; border-radius:20px; font-weight:600 }
+    #grid { margin-top:10px; gap:14px }
+    #grid article { border-radius:18px; box-shadow:0 3px 12px #143b3008; transition:box-shadow .18s, transform .18s }
+    #grid article:hover { transform:translateY(-2px); box-shadow:0 8px 24px #143b3015 }
+    #grid .cover { height:auto; aspect-ratio: 1.55 }
+    #grid article strong { letter-spacing:-.4px; line-height:1.25 }
+    #grid article button { background:#eff6ed; color:#124931; border:1px solid #c8ddcb; font-weight:700; border-radius:11px; min-height:42px }
+    #grid article button:hover { background:#174c39; color:white }
+    #side h2 { margin:0 0 8px; display:flex; align-items:center }
+    #side .bagIcon { width:24px; height:24px; margin-right:10px }
+    #guidance small { font-size:12px }
+    #guidance { border-left:3px solid #80a78d }
+    #side .empty { background:#f9edd5; color:#a74720 }
+    #modal { border:none; border-radius:24px; padding:24px; color:#153f32 }
+    #modal label { display:block; font-size:14px; font-weight:600 }
+    #modal input, #modal select { margin-top:5px; font-weight:400 }
+    #modal .actions { display:grid; gap:8px; margin-top:16px }
+    #modal .session { padding:10px 14px; background:#edf4eb; border-radius:16px; font-weight:600 }
+    #logout, #profileLogin { padding:7px 12px }
+    #access { padding:0 26px 22px; overflow-x:hidden }
+    #access .mast { margin:0 -26px; background:radial-gradient(ellipse at 80% 150%,#387656,transparent 70%),#123f33; padding:18px 24px; position:relative; isolation:isolate; overflow:hidden; min-height:90px }
+    #access .mast svg { position:absolute; width:124px; right:55px; bottom:-15px; z-index:-1 }
+    #access .mark { color:#ffdc94 }
+    #dismiss { background:#ffffff18; border-color:#ffffff44; color:white; font-size:20px; padding:4px 11px }
+    #dismiss:hover { background:#ffffff35 }
+    @media(min-width:1000px){
+      .hero { padding:25px 32px }
+      .hero h1 { font-size:56px }
+      #grid { grid-template-columns: repeat(3,minmax(0,1fr)) }
+    }
+    @media(min-width:1280px){ #grid { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+    @media(max-width:700px){
+      header { gap:5px; padding-block:10px }
+      .hero { padding:20px; border-radius:21px }
+      #chips { display:grid; grid-template-columns:1fr 1fr } #chips button {padding-inline:4px; font-size:12px}
+      .planner { padding:4px 2px; gap:4px }
+      #privacy { font-size:12px }
+      .discovery .filters { width:100%; display:grid; grid-template-columns:1fr 1fr auto; gap:5px }
+      .discovery .filters > * { max-width:none; width:100%; padding:6px; font-size:12px }
+      #grid { gap:10px }
+      #grid article strong { font-size:16px!important }
+      #access .mast svg { width:94px; right:56px; bottom:0 }
+      #access { padding-inline:20px }
+      #access .mast { margin-inline:-20px; padding-inline:18px }
+    }
+    @media(max-width:375px){ .hero h1 { font-size:32px } .hero svg {width:37%} .discovery .filters { grid-template-columns:1fr 1fr } #quick { grid-column:span 2; height:36px } #bag::before, #access .mast svg {display:none} header button {padding-inline:6px} }
+    @media(prefers-reduced-motion:reduce){ * { transition:none!important; scroll-behavior:auto!important } }
   </style>
   <header>
     <strong class="grow brand"><i>✦</i> twiggy<span>genie</span></strong
-    ><small id="city"></small><button id="account">Profile</button
+    ><small id="city"></small><button id="signIn">Log in</button><button id="account">Profile</button
     ><button class="primary" id="bag">Bag ₹0</button>
   </header>
   <main>
@@ -817,19 +917,20 @@
         <input
           id="msg"
           aria-label="Message Genie"
-          placeholder="Try “spicy veg under ₹300”"
+          placeholder="Try “dosa under ₹300”"
           required
           maxlength="600"
-        /><button type="button" id="mic" aria-label="Voice input">🎙</button
+        /><button type="button" id="mic" aria-label="Voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg></button
         ><button class="primary">Send ↑</button>
       </form>
-      <div class="row" style="margin: 26px 0 12px">
+      <div class="row" style="margin: 20px 0 10px">
         <h2 class="grow">Nearby picks</h2>
         <small id="subtitle"></small>
       </div>
+      <div class="discovery">
       <input
         id="find"
-        style="width: 100%; margin-bottom: 12px"
+        aria-label="Search dishes, cuisines or restaurants"
         placeholder="Search dishes, cuisines or restaurants"
       />
       <div class="chips filters">
@@ -842,16 +943,16 @@
           <option value="price">Lowest price</option></select
         ><button id="quick" aria-pressed="false">Under 30 min</button>
       </div>
+      </div>
       <div id="join"></div>
       <small
-        >AI dish illustrations may differ from actual servings. Check listed
-        allergens.</small
+        >AI illustrations • Servings may vary. Check allergens before ordering.</small
       >
       <div id="grid"></div>
       <button id="more">Show more</button>
     </section>
     <aside id="side">
-      <h2>Your basket</h2>
+      <h2><span class="bagIcon" aria-hidden="true"></span>Your bag</h2>
       <small id="prefs"></small>
       <div id="guidance">
         <strong style="font-size: 14px; letter-spacing: 0">Order checks</strong
@@ -874,7 +975,28 @@
       </p>
     </aside>
   </main>
+  <dialog id="access" aria-labelledby="authTitle" aria-describedby="authHint">
+    <div class="row mast"><span class="mark grow">✦ TWIGGY GENIE</span><button id="dismiss" aria-label="Close login">×</button></div>
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authHint"></p>
+    <form id="credentials">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required />
+      <label for="password">Password</label>
+      <div class="secret">
+        <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required />
+        <button type="button" id="reveal" aria-label="Show password">Show</button>
+      </div>
+      <div id="authError" role="alert"></div>
+      <button type="submit" class="primary" id="authSubmit">Log in</button>
+    </form>
+    <button id="switchMode">Create an account</button>
+    <button id="guest">Continue as guest</button>
+  </dialog>
   <dialog id="modal">
+    <div class="row session"><span class="grow" id="identity">Guest</span>
+      <button id="profileLogin">Log in</button><button id="logout" hidden>Log out</button>
+    </div>
     <div class="row">
       <h2 class="grow">Meal preferences</h2>
       <button onclick="$('modal').close()">×</button>
@@ -909,15 +1031,8 @@
         placeholder="Longitude"
       />
     </details>
-    <button class="primary" id="save">Save & clear cart</button>
-    <button id="copy">Copy MCP token</button>
-    <hr />
-    <input id="email" type="email" placeholder="Email" /><input
-      id="password"
-      type="password"
-      placeholder="Password • 8+ characters"
-    /><button id="signup">Sign up</button> <button id="login">Log in</button>
-    <button id="logout">Log out</button>
+    <div class="actions"><button class="primary" id="save">Save & clear cart</button>
+    <button id="copy">Copy MCP token</button></div>
     <div id="notice"></div>
   </dialog>
   <script src="/photos.js"></script>
@@ -968,21 +1083,70 @@
       for (let k of ["lat", "lng"]) if ($(k).value) p[k] = +$(k).value;
       return p;
     }
+    const bowl = document.querySelector(".hero svg").cloneNode(true);
+    document.querySelector("#access .mast").append(bowl);
+    let creating = false, pendingAuth = false;
+    function showSecret(visible) {
+      $("password").type = visible ? "text" : "password";
+      $("reveal").textContent = visible ? "Hide" : "Show";
+      $("reveal").setAttribute("aria-label", visible ? "Hide password" : "Show password");
+    }
+    function mode(create) {
+      creating = create;
+      $("authTitle").textContent = create ? "Create your account" : "Welcome back";
+      $("authHint").textContent = (create
+        ? "Start with your current meal preferences and save your future orders."
+        : "Log in to restore your saved bag, preferences and orders.") +
+        " Guest items and orders won’t transfer.";
+      $("authSubmit").textContent = create ? "Create account" : "Log in";
+      $("switchMode").textContent = create ? "Already registered? Log in" : "Create an account";
+      $("password").autocomplete = create ? "new-password" : "current-password";
+      $("password").value = $("authError").textContent = "";
+      showSecret(false);
+    }
+    $("signIn").onclick = $("profileLogin").onclick = () => {
+      $("modal").close();
+      mode(false);
+      $("access").showModal();
+      $("email").focus();
+    };
+    $("switchMode").onclick = () => mode(!creating);
+    $("reveal").onclick = () => showSecret($("password").type === "password");
+    $("dismiss").onclick = $("guest").onclick = () => $("access").close();
+    $("access").oncancel = e => { if (pendingAuth) e.preventDefault(); };
+    $("access").onclose = () => { $("credentials").reset(); showSecret(false); };
     async function auth(path) {
+      if (pendingAuth) return;
+      const signing = path === "login" || path === "signup";
+      const feedback = $(signing ? "authError" : "notice");
+      feedback.textContent = "";
+      pendingAuth = true;
+      const buttons = document.querySelectorAll("#access button, #logout, #save");
+      buttons.forEach(b => b.disabled = true);
       try {
-        let r = await api(path, {
-          ...profile(),
-          email: $("email").value,
-          password: $("password").value,
-        });
+        const data = path === "profile" || path === "signup" ? profile() : {};
+        if (signing) {
+          data.email = $("email").value.trim();
+          data.password = $("password").value;
+          $("authSubmit").textContent = creating ? "Creating account…" : "Logging in…";
+        }
+        const r = await api(path, data, false, AbortSignal.timeout(20000));
         if (r.token) localStorage.twiggy = r.token;
         if (path === "logout") localStorage.removeItem("twiggy");
         location.reload();
       } catch (e) {
-        $("notice").textContent = e.message;
+        feedback.textContent = e.message === "Invalid credentials" ? "Check your email and password and try again." : e.message;
+      } finally {
+        pendingAuth = false;
+        buttons.forEach(b => b.disabled = false);
+        $("authSubmit").textContent = creating ? "Create account" : "Log in";
       }
     }
-    for (let k of ["signup", "login", "logout"]) $(k).onclick = () => auth(k);
+    $("credentials").onsubmit = e => {
+      e.preventDefault();
+      auth(creating ? "signup" : "login");
+    };
+    $("logout").onclick = () => auth("logout");
     $("save").onclick = () => auth("profile");
     $("copy").onclick = async () => {
       await navigator.clipboard.writeText(token);
@@ -1269,6 +1433,10 @@
     };
     async function refresh() {
       state = await api("state");
+      $("signIn").hidden = $("profileLogin").hidden = state.registered;
+      $("logout").hidden = !state.registered;
+      $("identity").textContent = state.registered ? "Signed in" : "Guest";
+      $("account").textContent = state.registered ? "My profile" : "Profile";
       groupPanel();
       let { profile: p, cart: c } = state;
       $("city").textContent = p.city;

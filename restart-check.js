@@ -70,6 +70,7 @@ async function verify() {
     const { confirmation_id } = await api("/api/tools/preview_order", {});
     await restart();
     const saved = await api("/api/state");
+    assert.equal(saved.registered, true);
     assert.equal(saved.cart.total, 343);
     assert.deepEqual(saved.profile.allergens, user.allergens);
     const { order } = await api("/api/tools/place_order", { confirmation_id });
@@ -79,6 +80,7 @@ async function verify() {
     token = (await api("/api/login", user)).token;
     await api("/api/tools/place_order", { confirmation_id }, 400);
     const final = await api("/api/state");
+    assert.equal(final.registered, true);
     assert.equal(final.orders.length, 1);
     assert.equal(final.orders[0].order_id, order.order_id);
     assert.equal(final.cart.total, 0);
