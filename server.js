@@ -32,7 +32,16 @@ app.use(async (q, r, next) => {
   await store.ready();
   next();
 });
-app.get("/health", (_, res) => res.json({ ok: true }));
+pool?.on("error", () => console.error("Idle PostgreSQL connection failed"));
+app.get("/health", async (_, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    await sql("SELECT 1 AS available").get();
+    res.json({ ok: true, storage: pool ? "postgresql" : "sqlite" });
+  } catch {
+    res.status(503).json({ ok: false });
+  }
+});
 app.use((req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();

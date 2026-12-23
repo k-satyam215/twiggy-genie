@@ -25,6 +25,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit
       - run: npm test
-      - run: node postgres-check.js
+      - run: node restart-check.js
+      - run: node postgres-check.js && node restart-check.js
         env:
           TEST_DATABASE_URL: postgres://postgres:ci_local_only@localhost:5432/twiggy_test

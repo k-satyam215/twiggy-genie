@@ -93,3 +93,11 @@ Custom Node.js safeguards screen common credential, link, contact and instructio
 
 For durable hosting provision a dedicated, empty PostgreSQL database and configure DATABASE_URL privately on the service with your provider's verified TLS settings. Tables are initialized on first use. Existing SQLite accounts are not migrated. With no URL the demo continues to use SQLite. npm test uses isolated SQLite plus a pg-mem compatibility test. CI runs postgres-check.js against a disposable PostgreSQL 16 service to verify locking and rollback. Do not use a production database as TEST_DATABASE_URL.
 
+
+## Restart verification
+
+Run node restart-check.js to test a temporary SQLite database. For PostgreSQL, set TEST_DATABASE_URL to an isolated test database and run node postgres-check.js followed by node restart-check.js. Never point these checks at production. CI runs both paths. The restart check launches three application processes in sequence. It verifies account data, existing sessions, cart preservation, pending approval, session revocation, login, rejection of a consumed confirmation and exactly one saved order. It removes the test account after the run.
+
+GET /health checks connectivity with a database query and reports storage as sqlite or postgresql. Check that field after deploying. A process restart test assumes the database itself survives. Render's ephemeral filesystem can discard SQLite files on redeploy. Switching DATABASE_URL starts a separate database and does not migrate SQLite data. Back up any required data before switching.
+
+Codex helped implement restart checks and verify both adapters on 23 December. The local PostgreSQL 16.16 instance was isolated from production.
