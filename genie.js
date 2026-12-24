@@ -1,9 +1,7 @@
 const { run } = require("./commerce");
 module.exports = function chat(u, text, emit, planOnly = false) {
-  let s = text
-    .toLowerCase()
-    .trim()
-    .replace(/[.!?]+$/, "");
+  const edits = require("./edits");
+  let s = edits.normalize(text);
   function call(name, args = {}) {
     let v = run(u, name, args);
     emit({
@@ -17,6 +15,8 @@ module.exports = function chat(u, text, emit, planOnly = false) {
     });
     return v;
   }
+  const followup = edits.followup(u, s);
+  delete u.editQuestion;
   let last = u.orders[0];
   if (/^(yes|haan|ha|confirm|yes please)$/.test(s)) {
     if (!u.ready || u.ready !== u.pending?.confirmation_id)
@@ -32,6 +32,7 @@ module.exports = function chat(u, text, emit, planOnly = false) {
           ".";
   }
   delete u.ready;
+  delete u.pending;
   if (!/^pick /.test(s)) delete u.options;
   if (/^(track|status|cancel)( my)?( order)?$/.test(s))
     return last
@@ -71,11 +72,11 @@ module.exports = function chat(u, text, emit, planOnly = false) {
       dish_id: item.id,
       quantity: item.quantity,
     });
-    if (c.total > item.limit)
+    if (c.total > Math.min(item.limit, u.limit ?? Infinity))
       throw Error(
         "This would exceed your meal limit. Clear your basket first.",
       );
-    u.limit = item.limit;
+    u.limit = Math.min(item.limit, u.limit ?? Infinity);
     u.filters = item.filters;
     delete u.options;
     return preview();
@@ -90,11 +91,8 @@ module.exports = function chat(u, text, emit, planOnly = false) {
     call("view_cart");
     return u.items.length ? preview() : "Your basket is empty.";
   }
-  let old = u.items.at(-1),
-    edit = /make it|swap|less spicy|change it|do kar/.test(s);
-  if (edit && !old) return "Which dish should I start with?";
-  if (edit && u.items.length > 1)
-    return "Which item should we keep? Please clear the basket and choose one dish.";
+  const change = followup || edits.plan(s);
+  if (change) return edits.execute(u, change, call, preview);
   let quantity = Number(
     s.match(/make it (\d+)\b/)?.[1] ||
       s.match(
@@ -106,10 +104,10 @@ module.exports = function chat(u, text, emit, planOnly = false) {
           ? 2
           : /three/.test(s)
             ? 3
-            : edit
-              ? old.quantity
-              : 1),
+            : 1),
   );
+  let nextFilters,
+    nextLimit = u.limit;
   let dish_id = s.match(/^add (d\d{4})$/)?.[1].toUpperCase();
   if (/usual|repeat/.test(s)) {
     if (!last) return "What should I order for your first meal?";
@@ -117,15 +115,18 @@ module.exports = function chat(u, text, emit, planOnly = false) {
     dish_id = last.items[0].id;
     quantity = last.items[0].quantity;
   }
-  if (edit && !/swap|less spicy/.test(s)) dish_id = old.id;
-  if (dish_id && !edit) {
-    delete u.filters;
-    delete u.limit;
+  if (dish_id) {
+    if (!u.items.length) {
+      delete u.filters;
+      delete u.limit;
+    }
   }
   if (!dish_id) {
-    let query = s.match(
-      /chicken biryani|paneer biryani|egg fried rice|prawn curry|paneer|biryani|dosa|pizza|burger|chicken|rice|dal\b|idli|chaat|salad|roll|noodles|thali|samosa|momos|pasta/,
-    )?.[0];
+    let query =
+      require("./edits").dishName(s) ||
+      s.match(
+        /chicken biryani|paneer biryani|egg fried rice|prawn curry|paneer|biryani|dosa|pizza|burger|chicken|rice|dal\b|idli|chaat|salad|roll|noodles|thali|samosa|momos|pasta/,
+      )?.[0];
     let cuisine = s.match(
       /south indian|north indian|chinese|dessert|healthy|seafood|street food/,
     )?.[0];
@@ -145,11 +146,19 @@ module.exports = function chat(u, text, emit, planOnly = false) {
       "tree nut",
       "milk",
       "nut",
+      "cashew",
+      "almond",
+      "walnut",
+      "groundnut",
+      "soya",
+      "shrimp",
+      "prawn",
     ].filter((a) => s.includes(a) && /no |without|allerg|free|avoid/.test(s));
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100)
+      return "How many portions (1–100) would you like?";
     if (/non[- ]?veg/.test(s) && u.profile.diet !== "nonveg")
       return "Your saved diet excludes meat. Would you like a vegetarian option?";
     if (
-      !edit &&
       !query &&
       !cuisine &&
       !/veg|jain|spicy|mild|tikha|teekha|lunch|dinner|breakfast|from |under|recommend|kuch|hungry/.test(
@@ -157,38 +166,25 @@ module.exports = function chat(u, text, emit, planOnly = false) {
       )
     )
       return "What cuisine or budget do you have in mind?";
-    let a = edit
-      ? { max_spice: old.spice_level - 1 }
-      : {
-          query: s.match(/from (.+?)(?:,|$)/)?.[1] || query,
-          cuisine,
-          veg: !s.includes("non") && /veg|jain/.test(s),
-          jain: s.includes("jain"),
-          max_spice: /not spicy|mild/.test(s) ? 2 : 5,
-          min_spice:
-            /spicy|teekha|tikha/.test(s) && !/not spicy|less spicy/.test(s)
-              ? 4
-              : 1,
-          exclude,
-        };
+    let a = {
+      query: s.match(/from (.+?)(?:,|$)/)?.[1] || query,
+      cuisine,
+      veg: !s.includes("non") && /veg|jain/.test(s),
+      jain: s.includes("jain"),
+      max_spice: /not spicy|less spicy|mild/.test(s) ? 2 : 5,
+      min_spice:
+        /spicy|teekha|tikha/.test(s) && !/not spicy|less spicy/.test(s) ? 4 : 1,
+      exclude,
+    };
     a.max_price = Math.floor(Math.min(limit, u.profile.budget) / quantity);
+    if (a.max_price < 1) return "What budget should I use for those portions?";
     if (eta) a.max_eta = eta;
     if (planOnly) return { ...a, max_price: limit, quantity };
-    if (!edit) {
-      u.filters = a;
-      u.limit = limit;
-    } else
-      a = {
-        ...u.filters,
-        query: undefined,
-        min_spice: 1,
-        ...a,
-        max_price: Math.min(u.filters?.max_price ?? Infinity, a.max_price),
-      };
     let results = call("search_restaurants", a)
       .restaurants.flatMap((r) => r.dishes)
       .sort((a, b) => b.rating - a.rating || a.price - b.price);
-    if (!results.length && !edit)
+    results = require("./retrieval").critique(u, results, a, quantity, limit);
+    if (!results.length)
       return require("./groq").alternatives(
         u,
         a,
@@ -196,20 +192,20 @@ module.exports = function chat(u, text, emit, planOnly = false) {
         Math.min(limit, u.profile.budget),
         emit,
       );
-    if (!results.length)
-      return "No matching meal within your diet, allergy and price limits. Would you like a different dish or smaller quantity?";
+    nextFilters = a;
+    nextLimit = u.items.length ? Math.min(u.limit ?? Infinity, limit) : limit;
     dish_id = results[0].id;
   }
-  let before = structuredClone(u.items);
-  let cart = call("add_to_cart", { dish_id, quantity, replace: edit });
+  const args = { dish_id, quantity };
   if (
-    u.limit &&
-    cart.total > u.limit &&
-    !s.startsWith("add ") &&
-    !/usual|repeat/.test(s)
-  ) {
-    u.items = before;
+    nextLimit &&
+    run(structuredClone(u), "add_to_cart", args).total > nextLimit
+  )
     return "That exceeds your meal limit. Try a smaller quantity.";
+  call("add_to_cart", args);
+  if (nextFilters) {
+    u.filters = nextFilters;
+    u.limit = nextLimit;
   }
   return preview();
 };

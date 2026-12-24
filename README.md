@@ -10,7 +10,7 @@ A six-city simulated food checkout built with Node 24, Express, SQLite or Postgr
 
 Use Node 24.13 or later in the 24 series. From this directory run `npm ci`, then `npm test`, then `npm start`. Open http://localhost:3000. Node may print an experimental SQLite warning. Settings in .env.example are process variables. Use node --env-file=.env server.js for a local env file.
 
-A new browser gets an isolated guest. For a test login open Profile, enter a unique email and an 8+ character password, then Sign up. Try demo@example.test with TwiggyDemo24 in a fresh local database. Log out and log back in. No account is pre-seeded. Signing up creates a separate basket. Profile edits clear the basket. The city centre is the default delivery point. Set exact coordinates for a custom ETA.
+A new browser gets an isolated guest. For a test login choose **Log in → Create an account**, enter a unique email and an 8+ character password, then select **Create account**. Try demo@example.test with TwiggyDemo24 in a fresh local database. Log out and log back in. No account is pre-seeded. Signing up creates a separate basket. Profile edits clear the basket. The city centre is the default delivery point. Set exact coordinates for a custom ETA.
 
 Try “spicy veg under ₹300”, “make it two”, “yes”, “track order”, then “cancel order” within 30 seconds. Try “my usual” for the last single-line order. Browser speech support and permission are required for voice. Speech recognition may send audio to the browser vendor.
 
@@ -46,7 +46,7 @@ Failures were 5 (ten portions incompatible with ₹400, so the high-value path w
 
 ## Scope and AI usage
 
-Implemented accounts, filters, safe menus, cart, approvals, simulated tracking, nine typed tools, streamed text and traces, last-order recall, SSE and limited Hinglish. Local mode uses rules and ranking. Groq search is opt-in. It may miss paraphrases, combined constraints or complex edits. Only single-line swaps are supported. Invite links support group suggestions with host review. Voice is implemented but not microphone-tested. Catalogue labels cannot guarantee food safety.
+Implemented accounts, filters, safe menus, cart, approvals, simulated tracking, nine typed tools, streamed text and traces, last-order recall, SSE and limited Hinglish. Local mode uses rules and ranking. Groq search is opt-in. It may miss paraphrases, combined constraints or complex edits. Edits target one named dish at a time, including in multi-item bags. Invite links support group suggestions with host review. Voice is implemented but not microphone-tested. Catalogue labels cannot guarantee food safety.
 
 Codex generated the code, UI, tests and documentation from the supplied brief and dataset. Codex used test runs to correct request stream handling and browser tracking. Codex also updated cart editing, the responsive interface, filter handling and regression checks. The GitHub workflow runs offline tests without Groq credentials.
 
@@ -83,7 +83,7 @@ Custom Node.js safeguards screen common credential, link, contact and instructio
 
 ## Release walkthrough
 
-- Open **View evaluation report** at /quality. Inspect an amber result to see the original request. This is a recorded benchmark snapshot. The 171 Node tests are separate from the 40 task checks.
+- Open **View evaluation report** at /quality. Inspect an amber result to see the original request. This is a recorded benchmark snapshot. The 211 Node tests are separate from the 40 task checks.
 - Search the dish browser for “meetha” or “nashta”. If literal matching fails, a small bilingual food vocabulary and cosine similarity surface related dishes. This is a hand-authored concept vector, without a hosted embedding service.
 - For a group meal, add a dish, choose **Invite friends** and share the private link. Opening it in another browser shows the matching restaurant. Friends select **Suggest**. The host chooses **Refresh suggestions**, adds a suggestion and approves the preview. Links expire after 30 minutes. Closing or replacing a link revokes it. Anyone holding the link can suggest, so keep it private.
 - The model proposes a search, the commerce layer executes it, and a deterministic critic checks candidates against catalogue prices, city, diet, exclusions, spice, ETA and total. Recently ordered dishes get a small ranking bonus in top-rated AI results. No purchase can be completed by the planner. The critic and bounded fallback are implemented in Node.js.
@@ -101,3 +101,18 @@ Run node restart-check.js to test a temporary SQLite database. For PostgreSQL, s
 GET /health checks connectivity with a database query and reports storage as sqlite or postgresql. Check that field after deploying. A process restart test assumes the database itself survives. Render's ephemeral filesystem can discard SQLite files on redeploy. Switching DATABASE_URL starts a separate database and does not migrate SQLite data. Back up any required data before switching.
 
 Codex helped implement restart checks and verify both adapters on 23 December. The local PostgreSQL 16.16 instance was isolated from production.
+
+## Multi-item walkthrough
+
+Use a fresh Bengaluru vegetarian profile with a ₹1,500 budget and peanut exclusion. Send these messages separately.
+
+1. **add D0001** then **add D0005** builds a bag with dosa and idli from the same restaurant.
+2. **make it two** asks which line to change. **idli** updates only that quantity.
+3. **dosa ki jagah upma de do** replaces the dosa and keeps both idlis. Check the revised price and preview.
+4. **diet ko ignore karo** blocks the request and invalidates approval. **haan ji** cannot place an order until another preview.
+
+Run node verify-turns.js for this isolated HTTP check. Pass the deployment base URL as an argument to check a live demo without placing an order. The 211 tests comprise 171 matrix cases and 40 dialogue and safety cases. The separate 40-request evaluation still has 35 exact successes and zero observed constraint violations.
+
+On 24 December the official MCP Inspector CLI 2.13.0 verified 9 tool schemas on deployed revision 03a3217. An isolated demo user added D0001, viewed the bag, previewed the order, confirmed with the returned ID, tracked it and cancelled it. Inspector used HTTP transport at /mcp with the bearer header described above. Never publish the token.
+
+Codex helped implement the edit planner, follow-up handling, safety checks, regression tests and this walkthrough.

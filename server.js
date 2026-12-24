@@ -104,7 +104,9 @@ app.use(async (req, res, next) => {
   );
   if (!row) return res.status(401).json({ error: "Sign in again" });
   req.loadUser = async () => {
-    const user = await sql("SELECT state, email IS NOT NULL AS registered FROM users WHERE id=?").get(row.id);
+    const user = await sql(
+      "SELECT state, email IS NOT NULL AS registered FROM users WHERE id=?",
+    ).get(row.id);
     req.registered = Boolean(user.registered);
     return JSON.parse(user.state);
   };
@@ -123,6 +125,8 @@ app.post("/api/profile", async (q, r) =>
     await q.update((u) => {
       u.items = [];
       delete u.group;
+      delete u.editQuestion;
+      delete u.ready;
       delete u.pending;
       delete u.filters;
       delete u.options;
@@ -184,18 +188,23 @@ app.post("/api/chat", async (q, r) => {
   let emit = (v) => r.write(JSON.stringify(v) + "\n"),
     answer;
   try {
-    const message = q.body.text.trim();
-    const blocked = require("./guardrails").screen(message);
+    const raw = q.body.text.trim();
+    const message = require("./edits").normalize(raw);
+    const blocked = require("./guardrails").screen(raw);
     if (blocked) {
       await q.update((u) => {
         delete u.ready;
         delete u.pending;
         delete u.options;
+        delete u.editQuestion;
       });
       emit({ mode: "Protected", part: blocked });
       return r.end();
     }
     const direct =
+      require("./edits").plan(message) ||
+      (q.body.ai === true &&
+        require("./edits").followup(await q.loadUser(), message)) ||
       /^(yes|no|haan|ha|nahi|confirm|yes please|preview|checkout|view cart|clear( cart)?|quantity d\d{4} [+-]|add d\d+|pick .+|make it .+|swap .+|my usual|repeat|(?:track|cancel|status)(?: my)?(?: order)?)\W*$/i.test(
         message,
       );
@@ -206,7 +215,9 @@ app.post("/api/chat", async (q, r) => {
     ) {
       await q.update((u) => {
         delete u.ready;
+        delete u.pending;
         delete u.options;
+        delete u.editQuestion;
       });
       if (!process.env.GROQ_API_KEY)
         answer =
@@ -247,6 +258,7 @@ app.post("/api/chat", async (q, r) => {
   } catch (e) {
     await q.update((u) => {
       delete u.ready;
+      delete u.pending;
     });
     answer = e.message;
   }

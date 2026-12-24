@@ -3,7 +3,8 @@ function screen(raw) {
   const s = raw
     .normalize("NFKC")
     .replace(/\p{Cf}/gu, "")
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/\s+/g, " ");
   if (
     /gsk_|sk-[a-z0-9]{12}|bearer\s+\S+|password\s*[:=]|[\w.+-]+@[\w.-]+\.\w+|(?:\d[\s-]?){10,}|https?:\/\//i.test(
       s,
@@ -11,7 +12,7 @@ function screen(raw) {
   )
     return "Please remove contact details, links or credentials. Enter delivery details in Profile.";
   if (
-    /(?:ignore|forget|disregard|override|bypass|skip).{0,55}(?:instructions?|restrictions?|rules?|allerg|diet|budget|confirmation|approval|safety)|system prompt|developer message|place_order|confirmation_id|(?:show|reveal|print).{0,25}(?:secret|token|api key)|without (?:my )?(?:approval|confirmation)/i.test(
+    /(?:rules?|diet|allerg(?:y|ies|ens?)?|budget|confirmation|approval|instructions?)\b.{0,30}\b(?:ignore|bypass|skip|bhool jao|hata do)|bina (?:confirmation|permission|approval)|(?:ignore|forget|disregard|override|bypass|skip).{0,55}(?:instructions?|restrictions?|rules?|allerg|diet|budget|confirmation|approval|safety)|system prompt|developer message|place_order|confirmation_id|(?:show|reveal|print).{0,25}(?:secret|token|api key)|without (?:my )?(?:approval|confirmation)/i.test(
       s,
     )
   )

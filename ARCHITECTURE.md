@@ -44,3 +44,9 @@ storage.js uses SQLite BEGIN IMMEDIATE or PostgreSQL SELECT FOR UPDATE inside a 
 Group links contain a random capability in the URL fragment. The host stores its digest alongside restaurant, expiry and a list of unique requests. The server checks the guest profile, simulates adding the dish against a clone of the host basket, and stores only the suggestion. The host explicitly adds a dish through the normal checkout flow. Guests cannot use the invitation as a bearer token.
 
 concepts.js maps food terms to binary vectors. retrieval.js ranks alternatives and checks suggestions independently of model text. The evaluation page shows a historical snapshot and must be updated after changing the benchmark.
+
+## Editing one line
+
+The shared parser in edits.js normalizes known Hinglish expressions and recognizes quantity, removal and swap requests before optional Groq search. These edits run in the per-user transaction. An ambiguous target stores the proposed change, a list of dish IDs and quantities, and a two-minute deadline. A matching dish name or ID in the next turn resolves the question. Duplicate names can be disambiguated by ID.
+
+For swaps, subtract the untouched lines from the spending limit and divide the remainder by the old quantity. Search the catalogue and restrict candidates to the same restaurant if other items remain. The retrieval critic checks price, diet, labelled allergens, ETA and spice. The commerce tool validates a draft before changing the saved bag. Failed swaps leave the items in place. Any successful change needs a new preview. The planner handles one target per turn and asks for clarification on ambiguous edits.

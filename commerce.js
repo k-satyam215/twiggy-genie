@@ -26,7 +26,9 @@ const profile = z.object({
 function norm(a) {
   return a
     .toLowerCase()
-    .replace(/[ -]/g, "_")
+    .trim()
+    .replace(/[ -]+/g, "_")
+    .replace(/_allerg(?:y|ies)$/, "")
     .replace(/s$/, "")
     .replace(/^(milk|lactose|butter|cheese)$/, "dairy")
     .replace(/^(prawn|shrimp|crab)$/, "shellfish")
@@ -43,7 +45,8 @@ function safe(p, d) {
       (a) =>
         (norm(a) === "egg" && d.veg_type === "egg") ||
         d.allergens.includes(norm(a)) ||
-        (/^(nuts?|nut allergy)$/i.test(a) && d.allergens.includes("peanut")),
+        (/^(nuts?|nut allergy)$/i.test(a.trim()) &&
+          d.allergens.includes("peanut")),
     )
   );
 }
@@ -65,6 +68,7 @@ function editLine(u, id, change) {
   dish.quantity = next;
   u.items = u.items.filter((d) => d.quantity);
   delete u.pending;
+  delete u.editQuestion;
   delete u.ready;
   if (!u.items.length) {
     delete u.group;
@@ -178,7 +182,7 @@ tool(
   { restaurants: z.array(restaurant.extend({ dishes: z.array(dish) })) },
   ({ p, menu }, a) => {
     let has = (s, q) => s.toLowerCase().includes((q || "").toLowerCase());
-    const dishQuery = a.query && D.some(d => has(d.name, a.query));
+    const dishQuery = a.query && D.some((d) => has(d.name, a.query));
     return {
       restaurants: R.filter(
         (r) =>
@@ -191,7 +195,9 @@ tool(
           ...r,
           dishes: menu(r).filter(
             (d) =>
-              (dishQuery ? has(d.name, a.query) : has(r.name + " " + r.cuisine + " " + d.name, a.query)) &&
+              (dishQuery
+                ? has(d.name, a.query)
+                : has(r.name + " " + r.cuisine + " " + d.name, a.query)) &&
               (!a.veg || d.veg_type === "veg") &&
               (!a.jain || (d.jain_friendly && d.veg_type === "veg")) &&
               safe({ diet: "nonveg", allergens: a.exclude || [] }, d) &&
@@ -248,6 +254,7 @@ tool(
       else u.group.requests = u.group.requests.filter((x) => x.id !== d.id);
     }
     delete u.pending;
+    delete u.editQuestion;
     return view();
   },
 );
@@ -257,6 +264,7 @@ tool("clear_cart", "Remove all items", {}, cart, ({ u, view }) => {
   delete u.filters;
   delete u.limit;
   delete u.pending;
+  delete u.editQuestion;
   return view();
 });
 tool(
@@ -318,6 +326,7 @@ tool(
     u.items = [];
     delete u.group;
     delete u.pending;
+    delete u.editQuestion;
     return { order: status(o), requires_second_confirmation: false };
   },
 );
