@@ -54,6 +54,23 @@ async function verifyTurns(base) {
   assert.equal(end.approval, null);
   assert.equal(end.cart.total, swapped.cart.total);
   await ask("clear");
+  await ask("add D0001");
+  const { invite } = await api("group/create", { collaborative: true });
+  const host = token;
+  token = (
+    await api("eval/token", { city: "Bengaluru", diet: "veg", budget: 500 })
+  ).token;
+  assert.deepEqual(await api("group/add", { invite, dish_id: "D0005" }), {
+    ok: true,
+  });
+  assert.equal((await api("state")).cart.total, 0);
+  token = host;
+  const updated = await api("state");
+  assert.equal(updated.cart.total, 629);
+  assert.equal(updated.approval, null);
+  await api("group/close", {});
+  await ask("clear");
+  console.log("Shared bag: guest isolation and approval reset verified");
   console.log(
     "HTTP checks passed: multi-item clarification, Hinglish swap, approval invalidation, no orders",
   );

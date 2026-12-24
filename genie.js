@@ -110,6 +110,7 @@ module.exports = function chat(u, text, emit, planOnly = false) {
     nextLimit = u.limit;
   let dish_id = s.match(/^add (d\d{4})$/)?.[1].toUpperCase();
   if (/usual|repeat/.test(s)) {
+    last = u.orders.find((o) => !o.cancelled);
     if (!last) return "What should I order for your first meal?";
     if (last.items.length > 1) return "Which previous dish would you like?";
     dish_id = last.items[0].id;

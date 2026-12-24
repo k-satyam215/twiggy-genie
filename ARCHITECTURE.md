@@ -5,14 +5,14 @@ Browser ── /api/chat ── Genie ──────────┐
 REST ───── /api/tools/{name} ───────────┼── commerce.run ── catalogue JSON
 MCP ────── /mcp ── SDK + Zod ───────────┘       │
                                                 ▼
-Browser ◀── /api/events ◀── status(clock) ◀── SQLite
+Browser ◀── /api/events ◀── status(clock) ◀── PostgreSQL or SQLite
 ```
 
 ## Data and trust
 
 Users have a random ID, unique optional email, scrypt digest salted with the random ID, and a JSON aggregate containing profile, basket, pending approval, chat context and order snapshots. Sessions map a token digest to one user and expiry. Request identity comes from that lookup. Callers cannot pass a user ID. The browser keeps a bearer token in local storage, so an XSS would expose it. Messages render through textContent. Restaurant descriptions never enter tools or chat.
 
-All three entry points execute the same synchronous schema-validated functions. Genie avoids a loopback HTTP trip. The SDK transport is stateless. The server reads the latest user state, applies a synchronous operation, and saves only on success. A single Node process serializes these updates. Multiple writers would require transactions or version checks. Large order histories would benefit from normalized tables and pagination.
+All three entry points execute the same synchronous schema-validated functions. Genie avoids a loopback HTTP trip. The SDK transport is stateless. The server reads the latest user state, applies a synchronous operation, and saves only on success. PostgreSQL locks the user row with SELECT FOR UPDATE for the transaction. SQLite uses BEGIN IMMEDIATE. Failed writes roll back. Large order histories would benefit from normalized tables and pagination.
 
 ## Decision path
 
@@ -41,7 +41,7 @@ Text screening is heuristic. The authoritative controls are authenticated state,
 
 storage.js uses SQLite BEGIN IMMEDIATE or PostgreSQL SELECT FOR UPDATE inside a transaction. A state change is committed only after its synchronous callback succeeds. The planner runs outside this lock and checks for intervening state changes. PostgreSQL uses a separate pooled connection per transaction. The earlier single-process storage discussion applies to SQLite.
 
-Group links contain a random capability in the URL fragment. The host stores its digest alongside restaurant, expiry and a list of unique requests. The server checks the guest profile, simulates adding the dish against a clone of the host basket, and stores only the suggestion. The host explicitly adds a dish through the normal checkout flow. Guests cannot use the invitation as a bearer token.
+Group links use a random capability in the URL fragment. Only its digest is stored with the host. All guests need their own session. Suggestions validate a draft. In direct mode, the host transaction checks the link, expiry, restaurant, host constraints and per-guest dish key before committing the addition and invalidating approval. The guest menu is checked against their profile first. The response contains no host profile or cart. Only the host can preview and confirm the updated order.
 
 concepts.js maps food terms to binary vectors. retrieval.js ranks alternatives and checks suggestions independently of model text. The evaluation page shows a historical snapshot and must be updated after changing the benchmark.
 
@@ -50,3 +50,9 @@ concepts.js maps food terms to binary vectors. retrieval.js ranks alternatives a
 The shared parser in edits.js normalizes known Hinglish expressions and recognizes quantity, removal and swap requests before optional Groq search. These edits run in the per-user transaction. An ambiguous target stores the proposed change, a list of dish IDs and quantities, and a two-minute deadline. A matching dish name or ID in the next turn resolves the question. Duplicate names can be disambiguated by ID.
 
 For swaps, subtract the untouched lines from the spending limit and divide the remainder by the old quantity. Search the catalogue and restrict candidates to the same restaurant if other items remain. The retrieval critic checks price, diet, labelled allergens, ETA and spice. The commerce tool validates a draft before changing the saved bag. Failed swaps leave the items in place. Any successful change needs a new preview. The planner handles one target per turn and asks for clarification on ambiguous edits.
+
+## Discovery and voice
+
+The browser ranks dishes already returned by the authenticated search. It computes each score once and keeps explicit search and sort controls independent. Meal periods use India time. Breakfast starts at 05:00, lunch at 11:00, snacks at 16:00, dinner at 18:00 and late night at midnight. The order history supplies only a preference signal. Prices and authorization come from the server.
+
+Speech recognition fills an editable draft. Only an explicit Send action submits the text to the existing chat route, which applies the same checks as typed requests.

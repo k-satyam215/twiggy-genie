@@ -814,6 +814,17 @@
     }
     @media(max-width:375px){ .hero h1 { font-size:32px } .hero svg {width:37%} .discovery .filters { grid-template-columns:1fr 1fr } #quick { grid-column:span 2; height:36px } #bag::before, #access .mast svg {display:none} header button {padding-inline:6px} }
     @media(prefers-reduced-motion:reduce){ * { transition:none!important; scroll-behavior:auto!important } }
+    #voiceStatus:not(:empty) { margin:8px 0; color:#1b503c; font-size:14px }
+    #mic[aria-pressed="true"] { background:#ffdfbc; color:#923514; border-color:#ed8545 }
+    #voiceSettings { font-size:13px; margin:12px 0; padding:10px 0; border-top:1px solid #dfe5dc }
+    #voiceSettings input { width:auto; margin-right:8px }
+    #discoveryNote { display:block; font-size:13px; margin:0 0 6px; color:#315843 }
+    #grid .pick {position:absolute;left:9px;top:9px;background:#123f33;color:white;font-size:11px;padding:5px 8px;border-radius:9px;letter-spacing:.1px;text-transform:capitalize}
+    #group label {display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+    #group input[type=checkbox]{width:18px;height:18px;accent-color:#184c39}
+    #group p {font-size:13px;line-height:1.5}
+    #group button {min-height:38px}
+    #join:not(:empty){position:sticky;top:5px;z-index:2;box-shadow:0 1px 8px #23493614}
   </style>
   <header>
     <strong class="grow brand"><i>✦</i> twiggy<span>genie</span></strong
@@ -923,6 +934,7 @@
         /><button type="button" id="mic" aria-label="Voice input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M9 22h6"/></svg></button
         ><button class="primary">Send ↑</button>
       </form>
+      <div id="voiceStatus" role="status"></div>
       <div class="row" style="margin: 20px 0 10px">
         <h2 class="grow">Nearby picks</h2>
         <small id="subtitle"></small>
@@ -948,6 +960,7 @@
       <small
         >AI illustrations • Servings may vary. Check allergens before ordering.</small
       >
+      <small id="discoveryNote"></small>
       <div id="grid"></div>
       <button id="more">Show more</button>
     </section>
@@ -1031,10 +1044,12 @@
         placeholder="Longitude"
       />
     </details>
+    <div id="voiceSettings"><label>Voice input language<select id="voiceLang"><option value="en-IN">English · India</option><option value="hi-IN">हिन्दी · India</option></select></label><label><input id="readVoice" type="checkbox" checked/>Read replies to voice requests aloud</label><small>Speech recognition may send audio to your browser provider. Review the transcript before sending.</small></div>
     <div class="actions"><button class="primary" id="save">Save & clear cart</button>
     <button id="copy">Copy MCP token</button></div>
     <div id="notice"></div>
   </dialog>
+  <script src="/discovery.js"></script>
   <script src="/photos.js"></script>
   <script src="/concepts.js"></script>
   <script>
@@ -1085,21 +1100,28 @@
     }
     const bowl = document.querySelector(".hero svg").cloneNode(true);
     document.querySelector("#access .mast").append(bowl);
-    let creating = false, pendingAuth = false;
+    let creating = false,
+      pendingAuth = false;
     function showSecret(visible) {
       $("password").type = visible ? "text" : "password";
       $("reveal").textContent = visible ? "Hide" : "Show";
-      $("reveal").setAttribute("aria-label", visible ? "Hide password" : "Show password");
+      $("reveal").setAttribute(
+        "aria-label",
+        visible ? "Hide password" : "Show password",
+      );
     }
     function mode(create) {
       creating = create;
       $("authTitle").textContent = create ? "Create your account" : "Welcome back";
-      $("authHint").textContent = (create
-        ? "Start with your current meal preferences and save your future orders."
-        : "Log in to restore your saved bag, preferences and orders.") +
+      $("authHint").textContent =
+        (create
+          ? "Start with your current meal preferences and save your future orders."
+          : "Log in to restore your saved bag, preferences and orders.") +
         " Guest items and orders won’t transfer.";
       $("authSubmit").textContent = create ? "Create account" : "Log in";
-      $("switchMode").textContent = create ? "Already registered? Log in" : "Create an account";
+      $("switchMode").textContent = create
+        ? "Already registered? Log in"
+        : "Create an account";
       $("password").autocomplete = create ? "new-password" : "current-password";
       $("password").value = $("authError").textContent = "";
       showSecret(false);
@@ -1113,8 +1135,13 @@
     $("switchMode").onclick = () => mode(!creating);
     $("reveal").onclick = () => showSecret($("password").type === "password");
     $("dismiss").onclick = $("guest").onclick = () => $("access").close();
-    $("access").oncancel = e => { if (pendingAuth) e.preventDefault(); };
-    $("access").onclose = () => { $("credentials").reset(); showSecret(false); };
+    $("access").oncancel = (e) => {
+      if (pendingAuth) e.preventDefault();
+    };
+    $("access").onclose = () => {
+      $("credentials").reset();
+      showSecret(false);
+    };
     async function auth(path) {
       if (pendingAuth) return;
       const signing = path === "login" || path === "signup";
@@ -1122,7 +1149,7 @@
       feedback.textContent = "";
       pendingAuth = true;
       const buttons = document.querySelectorAll("#access button, #logout, #save");
-      buttons.forEach(b => b.disabled = true);
+      buttons.forEach((b) => (b.disabled = true));
       try {
         const data = path === "profile" || path === "signup" ? profile() : {};
         if (signing) {
@@ -1135,14 +1162,17 @@
         if (path === "logout") localStorage.removeItem("twiggy");
         location.reload();
       } catch (e) {
-        feedback.textContent = e.message === "Invalid credentials" ? "Check your email and password and try again." : e.message;
+        feedback.textContent =
+          e.message === "Invalid credentials"
+            ? "Check your email and password and try again."
+            : e.message;
       } finally {
         pendingAuth = false;
-        buttons.forEach(b => b.disabled = false);
+        buttons.forEach((b) => (b.disabled = false));
         $("authSubmit").textContent = creating ? "Create account" : "Log in";
       }
     }
-    $("credentials").onsubmit = e => {
+    $("credentials").onsubmit = (e) => {
       e.preventDefault();
       auth(creating ? "signup" : "login");
     };
@@ -1168,8 +1198,7 @@
       for await (let chunk of r.body.pipeThrough(new TextDecoderStream())) {
         let parts = (buf + chunk).split("\n");
         buf = parts.pop();
-        for (let line of parts)
-          if (line) fn(JSON.parse(line.replace(/^data: /, "")));
+        for (let line of parts) if (line) fn(JSON.parse(line.replace(/^data: /, "")));
       }
     }
     async function send(text, label, voice = false) {
@@ -1177,6 +1206,8 @@
       busy = true;
       $("ask").setAttribute("aria-busy", "true");
       document.querySelectorAll(".choice").forEach((b) => (b.disabled = true));
+      voiceDraft = false;
+      voiceNote("");
       $("msg").value = "";
       bubble(label || text, true);
       $("ask").scrollIntoView({ block: "center" });
@@ -1190,48 +1221,44 @@
       source.className = "source";
       n.prepend(source);
       try {
-        await lines(
-          await api("chat", { text, ai: $("ai").checked }, true),
-          (v) => {
-            if (v.mode) source.textContent = v.mode;
-            if (v.fallback) return;
-            if (v.engine === "openai/gpt-oss-120b")
-              source.textContent = "Genie · Groq AI";
-            if (v.progress) {
-              source.textContent = "Genie · Searching…";
-              summary.textContent = v.progress;
-              return;
-            }
-            if (v.options) {
-              for (let item of v.options) {
-                let btn = el(n, "button", item.label, () =>
-                  send(item.command, item.label),
-                );
-                btn.className = "choice";
-                const parts = item.label.split(" · ");
-                btn.textContent = parts
-                  .splice(0, parts[0] === "Alternative" ? 2 : 1)
-                  .join(" · ");
-                el(btn, "small", parts.join(" · "));
-              }
-              return;
-            }
-            if (v.tool) {
-              summary.textContent = ++calls + " calls · " + v.tool;
-              el(
-                trace,
-                "div",
-                v.tool + " " + JSON.stringify(v.args) + " → " + v.result,
+        await lines(await api("chat", { text, ai: $("ai").checked }, true), (v) => {
+          if (v.mode) source.textContent = v.mode;
+          if (v.fallback) return;
+          if (v.engine === "openai/gpt-oss-120b") source.textContent = "Genie · Groq AI";
+          if (v.progress) {
+            source.textContent = "Genie · Searching…";
+            summary.textContent = v.progress;
+            return;
+          }
+          if (v.options) {
+            for (let item of v.options) {
+              let btn = el(n, "button", item.label, () =>
+                send(item.command, item.label),
               );
-            } else out.textContent += v.part;
-            bottom();
-          },
-        );
+              btn.className = "choice";
+              const parts = item.label.split(" · ");
+              btn.textContent = parts
+                .splice(0, parts[0] === "Alternative" ? 2 : 1)
+                .join(" · ");
+              el(btn, "small", parts.join(" · "));
+            }
+            return;
+          }
+          if (v.tool) {
+            summary.textContent = ++calls + " calls · " + v.tool;
+            el(trace, "div", v.tool + " " + JSON.stringify(v.args) + " → " + v.result);
+          } else out.textContent += v.part;
+          bottom();
+        });
         trace.hidden = !calls;
-        if (source.textContent.includes("Searching"))
-          source.textContent = "Genie";
-        if (voice && window.speechSynthesis)
-          speechSynthesis.speak(new SpeechSynthesisUtterance(out.textContent));
+        if (source.textContent.includes("Searching")) source.textContent = "Genie";
+        if (voice && $("readVoice").checked && window.speechSynthesis) {
+          const reply = new SpeechSynthesisUtterance(out.textContent);
+          reply.lang = "en-IN";
+          reply.onerror = () =>
+            voiceNote("Read-aloud unavailable. The reply is in chat.");
+          speechSynthesis.speak(reply);
+        }
         await refresh();
       } catch (e) {
         out.textContent = e.message;
@@ -1242,32 +1269,82 @@
     }
     $("ask").onsubmit = (e) => {
       e.preventDefault();
-      send($("msg").value);
+      if (!$("msg").value.trim() || busy) return;
+      send($("msg").value, null, voiceDraft);
+      voiceDraft = false;
+      $("voiceStatus").textContent = "";
     };
-    for (let t of [
-      "Spicy veg under ₹300",
-      "Jain lunch",
-      "My usual",
-      "Make it two",
-    ])
+    for (let t of ["Spicy veg under ₹300", "Jain lunch", "My usual", "Make it two"])
       el($("chips"), "button", t, () => send(t));
-    let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recording = null,
+      voiceDraft = false;
+    const voiceNote = (text) => ($("voiceStatus").textContent = text);
     $("mic").hidden = !Speech;
+    if (!Speech)
+      $("voiceSettings").querySelector("small").textContent =
+        "Voice recognition is unavailable in this browser. You can type in English or Hinglish.";
+    $("voiceLang").value = localStorage.genieLanguage === "hi-IN" ? "hi-IN" : "en-IN";
+    $("voiceLang").onchange = () => (localStorage.genieLanguage = $("voiceLang").value);
+    $("readVoice").checked =
+      !!window.speechSynthesis && localStorage.genieRead !== "off";
+    $("readVoice").disabled = !window.speechSynthesis;
+    $("readVoice").onchange = () =>
+      (localStorage.genieRead = $("readVoice").checked ? "on" : "off");
     $("mic").onclick = () => {
-      let rec = new Speech();
-      rec.lang = "en-IN";
-      rec.onresult = (e) => send(e.results[0][0].transcript, null, true);
-      rec.start();
+      if (recording) {
+        recording.abort();
+        voiceNote("Voice input stopped.");
+        return;
+      }
+      if (busy) return;
+      window.speechSynthesis?.cancel();
+      const rec = (recording = new Speech());
+      rec.lang = $("voiceLang").value;
+      let heard = false;
+      const reset = () => {
+        recording = null;
+        $("mic").setAttribute("aria-pressed", "false");
+        $("mic").setAttribute("aria-label", "Voice input");
+      };
+      rec.onresult = (e) => {
+        heard = true;
+        voiceDraft = true;
+        $("msg").value = transcript(e.results[0][0].transcript);
+        voiceNote("Check the text, then tap Send. You can edit it first.");
+        $("msg").focus();
+      };
+      rec.onerror = (e) => {
+        heard = true;
+        voiceNote(
+          e.error === "not-allowed"
+            ? "Microphone access denied. Type instead or allow microphone access."
+            : e.error === "aborted"
+              ? "Voice input stopped."
+              : "No voice captured. Try again or type your request.",
+        );
+        reset();
+      };
+      rec.onend = () => {
+        if (!heard) voiceNote("No speech detected. Try again or type.");
+        reset();
+      };
+      try {
+        rec.start();
+        $("mic").setAttribute("aria-pressed", "true");
+        $("mic").setAttribute("aria-label", "Stop listening");
+        voiceNote(
+          "Listening · " +
+            rec.lang +
+            " · tap the mic to stop. Change language in Profile.",
+        );
+      } catch {
+        reset();
+        voiceNote("Voice input unavailable. Type your request instead.");
+      }
     };
-    const hour = new Date().getHours();
-    $("meal").textContent =
-      hour < 11
-        ? "breakfast?"
-        : hour < 16
-          ? "lunch?"
-          : hour < 18
-            ? "snacks?"
-            : "dinner?";
+    let period = mealPeriod();
+    $("meal").textContent = (period === "late night" ? "a late bite" : period) + "?";
     let quick = false;
     $("quick").onclick = () => {
       quick = !quick;
@@ -1283,10 +1360,13 @@
       invite = params.get("invite"),
       restaurant = params.get("shop");
     let hostLink = "";
+    const shared = params.get("mode") === "add";
     async function suggest(d) {
       try {
-        await api("group/suggest", { invite, dish_id: d.id });
-        $("join").textContent = "Sent to the host for review · " + d.name;
+        await api(shared ? "group/add" : "group/suggest", { invite, dish_id: d.id });
+        $("join").textContent =
+          (shared ? "Added to the host’s bag · " : "Sent to the host for review · ") +
+          d.name;
       } catch (error) {
         $("join").textContent = error.message;
       }
@@ -1299,29 +1379,43 @@
       el(
         box,
         "p",
-        "Friends can suggest dishes for 30 minutes. Only you can add and confirm.",
+        state.group
+          ? (state.group.collaborative
+              ? "Shared bag · " + state.group.added + " guest additions. "
+              : "Suggestions only. ") +
+              "Link expires at " +
+              new Date(state.group.expires).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+          : "Invite friends for 30 minutes. Only you can confirm checkout.",
       );
-      el(
-        box,
-        "button",
-        state.group ? "Replace link" : "Invite friends",
-        async () => {
-          try {
-            const data = await api("group/create", {});
-            hostLink =
-              location.origin +
-              "/#invite=" +
-              data.invite +
-              "&shop=" +
-              data.shop +
-              "&city=" +
-              encodeURIComponent(state.profile.city);
-            await refresh();
-          } catch (e) {
-            bubble(e.message);
-          }
-        },
+      const label = el(box, "label", "");
+      const allow = el(label, "input", "");
+      allow.type = "checkbox";
+      allow.checked = !!state.group?.collaborative;
+      label.append(
+        state.group
+          ? "Allow direct adds on replacement link"
+          : "Allow friends to add directly",
       );
+      el(box, "button", state.group ? "Replace link" : "Invite friends", async () => {
+        try {
+          const data = await api("group/create", { collaborative: allow.checked });
+          hostLink =
+            location.origin +
+            "/#invite=" +
+            data.invite +
+            "&shop=" +
+            data.shop +
+            (data.collaborative ? "&mode=add" : "") +
+            "&city=" +
+            encodeURIComponent(state.profile.city);
+          await refresh();
+        } catch (e) {
+          bubble(e.message);
+        }
+      });
       if (!state.group) return;
       if (hostLink) {
         let field = el(box, "input", "");
@@ -1338,7 +1432,7 @@
           }
         });
       }
-      el(box, "button", "Refresh suggestions", refresh);
+      el(box, "button", "Refresh group", () => refresh());
       el(box, "button", "Close group", async () => {
         await api("group/close", {});
         hostLink = "";
@@ -1350,14 +1444,14 @@
         );
     }
     function cards() {
+      period = mealPeriod();
+      $("meal").textContent = (period === "late night" ? "a late bite" : period) + "?";
       $("grid").replaceChildren();
       const term = $("find").value.trim().toLowerCase();
       let matches = list.filter((d) => d.name.toLowerCase().includes(term));
       if (!matches.length)
         matches = list.filter((d) =>
-          [d.shop, d.cuisine].some((field) =>
-            field.toLowerCase().includes(term),
-          ),
+          [d.shop, d.cuisine].some((field) => field.toLowerCase().includes(term)),
         );
       let related = false;
       if (term && !matches.length) {
@@ -1371,12 +1465,19 @@
       );
       let key = $("sort").value;
       matches.sort((a, b) =>
-        key === "rating" || key === "variety"
-          ? b.rating - a.rating
-          : a[key] - b[key],
+        key === "rating" || key === "variety" ? b.rating - a.rating : a[key] - b[key],
       );
       $("subtitle").textContent =
         matches.length + (related ? " related dishes" : " dishes");
+      const personal = key === "variety" && !term && !invite;
+      $("discoveryNote").textContent = personal
+        ? "Picks for " +
+          period +
+          " · India time" +
+          (preferences(state.orders).size ? " · Based on recent orders" : "")
+        : "";
+      if (personal)
+        matches = discover(matches, state.orders, period, state.profile.budget);
       if (key === "variety") matches = diversify(matches);
       const usedPhotos = new Map();
       for (let d of matches.slice(0, count)) {
@@ -1392,8 +1493,8 @@
           art.style.setProperty("--photo", photo.position);
           art.setAttribute("role", "img");
           art.setAttribute("aria-label", photo.name + " · AI illustration");
-          if (variant(d.name))
-            el(art, "span", variant(d.name)).className = "serving";
+          if (d.reason) el(art, "span", d.reason).className = "pick";
+          if (variant(d.name)) el(art, "span", variant(d.name)).className = "serving";
         } else art.hidden = true;
         el(a, "div", d.cuisine).className = "cuisine";
         el(a, "small", d.shop + " · ★ " + d.rating).className = "shopName";
@@ -1401,38 +1502,71 @@
         el(
           a,
           "span",
-          d.veg_type +
-            " · " +
-            d.eta_minutes +
-            " min · 🌶 " +
-            d.spice_level +
-            "/5",
+          d.veg_type + " · " + d.eta_minutes + " min · 🌶 " + d.spice_level + "/5",
         );
-        el(
-          a,
-          "small",
-          "Allergens · " + (d.allergens.join(", ") || "none listed"),
-        );
-        if (invite) el(a, "button", "Suggest · ₹" + d.price, () => suggest(d));
+        el(a, "small", "Allergens · " + (d.allergens.join(", ") || "none listed"));
+        if (invite)
+          el(
+            a,
+            "button",
+            (shared ? "Add to group · ₹" : "Suggest · ₹") + d.price,
+            async (e) => {
+              const b = e.currentTarget;
+              b.disabled = true;
+              try {
+                await suggest(d);
+              } finally {
+                b.disabled = false;
+              }
+            },
+          );
         else
           el(a, "button", "₹" + d.price + "   + Add", () =>
             send("add " + d.id, "Add " + d.name),
           );
       }
       $("more").hidden = matches.length <= count;
-      if (!matches.length)
-        $("grid").textContent = "No matches within your preferences.";
+      if (!matches.length) $("grid").textContent = "No matches within your preferences.";
     }
+    let searchFrame;
     $("find").oninput = () => {
       count = 8;
-      cards();
+      cancelAnimationFrame(searchFrame);
+      searchFrame = requestAnimationFrame(cards);
     };
     $("more").onclick = () => {
       count += 12;
       cards();
     };
-    async function refresh() {
-      state = await api("state");
+    let polling = false;
+    setInterval(async () => {
+      if (!state?.group || document.hidden || busy || polling) return;
+      polling = true;
+      const before = state;
+      try {
+        const next = await api("state");
+        if (before !== state || busy) return;
+        if (
+          JSON.stringify(next.group) !== JSON.stringify(before.group) ||
+          JSON.stringify(next.cart) !== JSON.stringify(before.cart)
+        ) {
+          await refresh(next);
+          bubble("Group updated. Review your bag before confirming.");
+        }
+      } catch {
+      } finally {
+        polling = false;
+      }
+    }, 6000);
+    async function refresh(next) {
+      const oldHistory = JSON.stringify(state?.orders);
+      state = next || (await api("state"));
+      if (
+        list.length &&
+        oldHistory !== JSON.stringify(state.orders) &&
+        $("sort").value === "variety"
+      )
+        cards();
       $("signIn").hidden = $("profileLogin").hidden = state.registered;
       $("logout").hidden = !state.registered;
       $("identity").textContent = state.registered ? "Signed in" : "Guest";
@@ -1441,8 +1575,7 @@
       let { profile: p, cart: c } = state;
       $("city").textContent = p.city;
       $("bag").textContent = "Bag ₹" + c.total;
-      $("prefs").textContent =
-        p.diet + " • ₹" + p.budget + " limit • " + p.city;
+      $("prefs").textContent = p.diet + " • ₹" + p.budget + " limit • " + p.city;
       $("limits").textContent = p.allergens.length
         ? "Excluded by profile · " + p.allergens.join(", ")
         : "No allergens selected. Add yours in Profile.";
@@ -1481,9 +1614,8 @@
           box,
           "button",
           state.approval
-            ? (state.approval === "again"
-                ? "Confirm again · ₹"
-                : "Place order · ₹") + c.total
+            ? (state.approval === "again" ? "Confirm again · ₹" : "Place order · ₹") +
+                c.total
             : "Review basket",
           () => send(state.approval ? "yes" : "preview"),
         ).className = "primary";
@@ -1494,14 +1626,10 @@
       if (!token) {
         if (
           invite &&
-          Array.from($("town").options).some(
-            (o) => o.value === params.get("city"),
-          )
+          Array.from($("town").options).some((o) => o.value === params.get("city"))
         )
           $("town").value = params.get("city");
-        token = localStorage.twiggy = (
-          await api("eval/token", profile())
-        ).token;
+        token = localStorage.twiggy = (await api("eval/token", profile())).token;
       }
       await refresh();
       for (let [k, v] of Object.entries(state.profile))
@@ -1516,7 +1644,9 @@
         $("join").textContent = list.length
           ? "Group menu · " +
             list[0].shop +
-            ". Review Profile before suggesting a dish."
+            (shared
+              ? ". Add one of each dish directly. Only the host confirms."
+              : ". Review Profile before suggesting a dish.")
           : "Check your city and preferences in Profile. No matching group dishes.";
         $("join").scrollIntoView({ block: "center" });
       }
@@ -1534,13 +1664,9 @@
           bar.max = 5;
           bar.value =
             1 +
-            [
-              "PLACED",
-              "ACCEPTED",
-              "PREPARING",
-              "OUT_FOR_DELIVERY",
-              "DELIVERED",
-            ].indexOf(o.status);
+            ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"].indexOf(
+              o.status,
+            );
           if (previous[o.order_id] && previous[o.order_id] !== o.status)
             bubble("Order update • " + o.status);
           previous[o.order_id] = o.status;

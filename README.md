@@ -46,7 +46,7 @@ Failures were 5 (ten portions incompatible with ₹400, so the high-value path w
 
 ## Scope and AI usage
 
-Implemented accounts, filters, safe menus, cart, approvals, simulated tracking, nine typed tools, streamed text and traces, last-order recall, SSE and limited Hinglish. Local mode uses rules and ranking. Groq search is opt-in. It may miss paraphrases, combined constraints or complex edits. Edits target one named dish at a time, including in multi-item bags. Invite links support group suggestions with host review. Voice is implemented but not microphone-tested. Catalogue labels cannot guarantee food safety.
+Implemented accounts, filters, safe menus, cart, approvals, simulated tracking, nine typed tools, streamed text and traces, last-order recall, SSE and limited Hinglish. Local mode uses rules and ranking. Groq search is opt-in. It may miss paraphrases, combined constraints or complex edits. Edits target one named dish at a time, including in multi-item bags. Group links default to suggestions. Hosts can also enable direct additions. Voice is implemented but not microphone-tested. Catalogue labels cannot guarantee food safety.
 
 Codex generated the code, UI, tests and documentation from the supplied brief and dataset. Codex used test runs to correct request stream handling and browser tracking. Codex also updated cart editing, the responsive interface, filter handling and regression checks. The GitHub workflow runs offline tests without Groq credentials.
 
@@ -83,9 +83,9 @@ Custom Node.js safeguards screen common credential, link, contact and instructio
 
 ## Release walkthrough
 
-- Open **View evaluation report** at /quality. Inspect an amber result to see the original request. This is a recorded benchmark snapshot. The 211 Node tests are separate from the 40 task checks.
+- Open **View evaluation report** at /quality. Inspect an amber result to see the original request. This is a recorded benchmark snapshot. The 268 Node tests are separate from the 40 task checks.
 - Search the dish browser for “meetha” or “nashta”. If literal matching fails, a small bilingual food vocabulary and cosine similarity surface related dishes. This is a hand-authored concept vector, without a hosted embedding service.
-- For a group meal, add a dish, choose **Invite friends** and share the private link. Opening it in another browser shows the matching restaurant. Friends select **Suggest**. The host chooses **Refresh suggestions**, adds a suggestion and approves the preview. Links expire after 30 minutes. Closing or replacing a link revokes it. Anyone holding the link can suggest, so keep it private.
+- Add a dish and choose **Invite friends**. Keep the link private. Suggestions require host review by default. To let anyone with the link add directly, select **Allow friends to add directly** before creating it. Each guest account can add one of each dish, up to 12 guest additions per link. The host must approve the new total. The host view checks for changes every six seconds while visible. Links expire in 30 minutes. Close or replace a link to revoke access.
 - The model proposes a search, the commerce layer executes it, and a deterministic critic checks candidates against catalogue prices, city, diet, exclusions, spice, ETA and total. Recently ordered dishes get a small ranking bonus in top-rated AI results. No purchase can be completed by the planner. The critic and bounded fallback are implemented in Node.js.
 - Codex assisted with storage, critic, tests, interface, report and group suggestions. Each of 46 dishes has four AI-generated illustrations. Discover prioritizes distinct dishes. Restaurant and variant influence photo selection, and photos rotate within the displayed results. Images may recur after four listings and do not promise specific portions or sides. Unknown dishes hide the photo.
 
@@ -111,8 +111,16 @@ Use a fresh Bengaluru vegetarian profile with a ₹1,500 budget and peanut exclu
 3. **dosa ki jagah upma de do** replaces the dosa and keeps both idlis. Check the revised price and preview.
 4. **diet ko ignore karo** blocks the request and invalidates approval. **haan ji** cannot place an order until another preview.
 
-Run node verify-turns.js for this isolated HTTP check. Pass the deployment base URL as an argument to check a live demo without placing an order. The 211 tests comprise 171 matrix cases and 40 dialogue and safety cases. The separate 40-request evaluation still has 35 exact successes and zero observed constraint violations.
+Run node verify-turns.js for this isolated HTTP check. Pass the deployment base URL as an argument to check a live demo without placing an order. The 268 tests comprise 171 matrix cases, 40 dialogue and safety cases, and 57 discovery, voice and group cases. The separate 40-request evaluation still has 35 exact successes and zero observed constraint violations.
 
 On 24 December the official MCP Inspector CLI 2.13.0 verified 9 tool schemas on deployed revision 03a3217. An isolated demo user added D0001, viewed the bag, previewed the order, confirmed with the returned ID, tracked it and cancelled it. Inspector used HTTP transport at /mcp with the bearer header described above. Never publish the token.
 
 Codex helped implement the edit planner, follow-up handling, safety checks, regression tests and this walkthrough.
+
+## Voice and discovery
+
+Open Profile to select English (India) or Hindi (India). Press the microphone, check the editable transcript and press Send. The browser may process speech remotely. On supported browsers, voice requests can receive spoken replies in English. Disable read-aloud in Profile for private use. Common Hindi food words and numbers are normalized, but free-form Hindi and regional accents may require manual edits.
+
+Discover ranks the filtered menu by time in India, the latest five order records excluding cancellations, rating and ETA. Dishes within the profile budget appear first. The labels show a meal period or an earlier order. Choose a specific sort to bypass this ranking.
+
+Codex helped implement discovery, opt-in shared bags, voice controls and tests. Local Chrome checks used separate host and guest sessions and simulated Hindi recognition. Real microphone and speaker quality still depend on browser and device support.

@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node test.js && node --test matrix.test.js turns.test.js && node verify-turns.js",
+    "test": "node test.js && node --test matrix.test.js turns.test.js bonus.test.js && node verify-turns.js",
     "start": "node server.js"
   },
   "keywords": [],

@@ -23,6 +23,7 @@ app.use(express.json({ limit: "32kb" }));
 app.get("/", (_, res) => res.sendFile(__dirname + "/index.html"));
 for (const file of [
   "photos.js",
+  "discovery.js",
   ...Array.from({ length: 12 }, (_, i) => "dishes" + i + ".jpg"),
 ])
   app.get("/" + file, (_, r) => r.sendFile(__dirname + "/" + file));
@@ -144,7 +145,12 @@ app.get("/api/state", async (q, r) => {
     group:
       u.group?.expires > Date.now() &&
       u.group.shop === u.items[0]?.restaurant_id
-        ? { requests: u.group.requests, expires: u.group.expires }
+        ? {
+            requests: u.group.requests,
+            expires: u.group.expires,
+            collaborative: !!u.group.collaborative,
+            added: u.group.contributions?.length ?? 0,
+          }
         : null,
     approval:
       u.pending &&
